@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build or buy? An interactive scorecard for Reflex (unofficial concept by Yash Gandhi)</title>
+<meta name="description" content="An unofficial concept: Reflex's 2026 build vs. buy framework for internal software, turned into an interactive weighted scorecard, five-year cost model and maintainability check.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Build or buy? Reflex's decision framework, made interactive (unofficial concept)">
+<meta property="og:description" content="Score seven criteria, model five-year cost and get a verdict, using the weights and bands from Reflex's own framework.">
+<meta property="og:url" content="https://yashgandhi876.github.io/reflex-concept/">
+<meta property="og:image" content="https://yashgandhi876.github.io/reflex-concept/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Build or buy? Reflex's decision framework, made interactive">
+<meta name="twitter:description" content="A weighted scorecard and five-year cost model from Reflex's 2026 framework. Unofficial concept.">
+<link rel="canonical" href="https://yashgandhi876.github.io/reflex-concept/">
+<meta name="theme-color" content="#f7f6fb">
+<style>
+:root{
+  --bg:#f7f6fb; --card:#ffffff; --ink:#17142a; --muted:#5d5878; --soft:#8a85a3; --line:#e6e3f0;
+  --accent:#6c4cf5; --accent-2:#e9e4ff; --buy:#0e8f6a; --buy-2:#dcf5ec; --build:#6c4cf5; --mid:#c27a00; --mid-2:#fff1d6; --warn:#c2410c;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.banner{position:fixed;top:0;left:0;right:0;z-index:50;background:#17142a;color:#fff;font-size:13px;font-weight:600;text-align:center;padding:7px 12px}
+.wrap{max-width:1140px;margin:0 auto;padding:0 22px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:58px 0 10px}
+.brand{font-weight:800;font-size:19px;letter-spacing:-.02em}
+.brand small{font-weight:500;color:var(--soft);font-size:12.5px;margin-left:8px}
+nav .links{display:flex;gap:18px;font-size:14px}
+nav .links a{color:var(--muted);text-decoration:none}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding:34px 0 56px}
+.eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);background:var(--accent-2);border-radius:99px;padding:5px 12px;margin-bottom:16px}
+h1{font-size:clamp(38px,5.2vw,60px);line-height:1.03;letter-spacing:-.035em;margin:0 0 16px}
+h1 span{color:var(--accent)}
+.lede{font-size:18px;color:var(--muted);margin:0 0 24px;max-width:33em}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:10px;font-weight:700;text-decoration:none;font-size:15px;border:1px solid transparent;font-family:inherit;cursor:pointer}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.ghost{border-color:var(--line);color:var(--ink);background:#fff}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.src{font-size:12.5px;color:var(--soft);margin-top:14px}
+/* gauge */
+.gaugecard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 20px 50px -30px rgba(40,20,120,.35)}
+.gaugecard h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin:0 0 6px}
+.score{display:flex;align-items:baseline;gap:10px}
+.score .num{font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.score .of{color:var(--soft);font-weight:600}
+.verdict{display:inline-block;margin:8px 0 14px;padding:5px 12px;border-radius:99px;font-weight:800;font-size:14px}
+.track{position:relative;height:14px;border-radius:99px;background:linear-gradient(90deg,var(--buy) 0%,#7cc7a6 25%,#e3b54a 50%,#9f86ff 70%,var(--build) 100%)}
+.pin{position:absolute;top:-6px;width:4px;height:26px;background:var(--ink);border-radius:2px;transform:translateX(-2px);transition:left .5s cubic-bezier(.2,.8,.2,1)}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--soft);margin-top:6px}
+.bands{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:12px;font-size:11px;text-align:center;color:var(--muted)}
+.bands div{padding:6px 2px;border-radius:8px;background:#f3f1fa}
+.bands div.on{background:var(--ink);color:#fff;font-weight:700}
+.refs{font-size:12.5px;color:var(--muted);margin-top:12px}
+section{padding:60px 0;border-top:1px solid var(--line)}
+h2.t{font-size:clamp(26px,3.2vw,38px);letter-spacing:-.03em;line-height:1.1;margin:0 0 10px}
+.sub{color:var(--muted);max-width:46em;margin:0 0 26px;font-size:16.5px}
+.layout{display:grid;grid-template-columns:1fr 340px;gap:26px;align-items:start}
+.sticky{position:sticky;top:52px}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{font-family:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 12px;cursor:pointer;color:var(--ink)}
+.chip:hover{border-color:var(--accent)}
+.crit{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:10px}
+.crit .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.crit h3{margin:0;font-size:16.5px}
+.crit .w{font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-2);border-radius:6px;padding:2px 8px;white-space:nowrap}
+.crit .ends{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--soft);margin:6px 0 10px}
+.seg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.seg button{font-family:inherit;font-size:15px;font-weight:700;padding:9px 0;border-radius:10px;border:1px solid var(--line);background:#fbfaff;color:var(--muted);cursor:pointer;transition:all .15s}
+.seg button[aria-checked="true"]{background:var(--accent);border-color:var(--accent);color:#fff;transform:translateY(-1px)}
+.seg button:focus-visible,.chip:focus-visible,.btn:focus-visible{outline:3px solid #b9a8ff;outline-offset:2px}
+.contrib{font-size:12px;color:var(--soft);margin-top:8px;text-align:right}
+/* tco */
+.tco{display:grid;grid-template-columns:330px 1fr;gap:26px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.panel h3{margin:0 0 10px;font-size:15px}
+.field{display:grid;grid-template-columns:1fr 120px;gap:8px;align-items:center;margin-bottom:9px;font-size:14px;color:var(--muted)}
+.field input{font-family:var(--mono);font-size:14px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;width:100%;text-align:right;color:var(--ink);background:#fbfaff}
+.group{border-top:1px dashed var(--line);padding-top:12px;margin-top:12px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.totals{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px}
+.tot{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.tot .l{font-size:12px;color:var(--soft);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+.tot .v{font-size:26px;font-weight:800;letter-spacing:-.02em}
+svg text{font-family:var(--sans)}
+.illus{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7a4b00;background:var(--mid-2);border-radius:5px;padding:1px 6px;vertical-align:2px}
+/* gate */
+.gate{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.gate label{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;font-size:15px}
+.gate input{width:20px;height:20px;accent-color:var(--accent);margin-top:2px;flex:none}
+.gatemsg{margin-top:14px;padding:14px 16px;border-radius:12px;font-weight:600}
+/* summary */
+.summary{background:#17142a;color:#fff;border-radius:22px;padding:30px;display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center}
+.summary h2{margin:0 0 10px;font-size:30px;letter-spacing:-.02em}
+.summary p{color:#cfcbe6;margin:0 0 8px}
+.summary .btn.ghost{background:transparent;color:#fff;border-color:#3b3657}
+details.fixes{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 22px}
+details.fixes summary{cursor:pointer;font-weight:800;font-size:20px;padding:14px 0}
+.fixlist{list-style:none;padding:0;margin:0 0 14px}
+.fixlist li{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:14px 0;border-top:1px solid var(--line)}
+.fixlist b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin-bottom:4px}
+.fixlist .was{color:var(--warn)}
+footer{padding:36px 0 60px;color:var(--soft);font-size:13px;border-top:1px solid var(--line)}
+@media (max-width:920px){
+  .hero,.layout,.tco,.summary{grid-template-columns:1fr}
+  .sticky{position:static}
+  .gate{grid-template-columns:1fr}
+  .totals{grid-template-columns:1fr}
+  .fixlist li{grid-template-columns:1fr;gap:6px}
+  nav .links{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="banner" role="note">Unofficial concept by Yash Gandhi. Not affiliated with or endorsed by Reflex.</div>
+
+<div class="wrap">
+  <nav aria-label="Concept sections">
+    <div class="brand">Reflex <small>build vs. buy, interactive concept</small></div>
+    <div class="links"><a href="#score">Scorecard</a><a href="#tco">Five-year cost</a><a href="#gate">Maintainability</a><a href="#fixes">What this fixes</a></div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <span class="eyebrow">From the Reflex blog, made interactive</span>
+      <h1>Build or buy? <span>Score it in two minutes.</span></h1>
+      <p class="lede">Reflex's 2026 decision framework for internal software, with its seven weighted criteria, five verdict bands and five-year cost logic, turned into a tool a buyer can actually use. Eventually, having software built for a problem should be as ordinary as buying it.</p>
+      <div class="ctas"><a class="btn primary" href="#score">Score my project</a><a class="btn ghost" href="#tco">Model five-year cost</a></div>
+      <p class="src">Criteria, weights, bands and the worked example come from "Build vs. Buy for Internal Software: A 2026 Decision Framework" on reflex.dev. The closing line of the paragraph is from Reflex's Series A post.</p>
+    </div>
+    <aside class="gaugecard" aria-live="polite" aria-label="Live verdict">
+      <h2>Your weighted score</h2>
+      <div class="score"><span class="num" id="hnum">3.00</span><span class="of">/ 5.00</span></div>
+      <span class="verdict" id="hverdict">Mixed</span>
+      <div class="track" aria-hidden="true"><div class="pin" id="hpin" style="left:50%"></div></div>
+      <div class="ticks" aria-hidden="true"><span>1.0 buy</span><span>3.0</span><span>build 5.0</span></div>
+      <div class="bands" id="hbands" aria-hidden="true"><div>Strong buy</div><div>Lean buy</div><div>Buy and extend</div><div>Lean build</div><div>Strong build</div></div>
+      <p class="refs">For reference, the article scores a standard payroll tool at 1.6 and a trading order management system with firm-specific logic at 4.5.</p>
+    </aside>
+  </header>
+</div>
+
+<main>
+  <section id="score" aria-labelledby="sh">
+    <div class="wrap">
+      <h2 class="t" id="sh">1. The scorecard</h2>
+      <p class="sub">Score each criterion from 1 to 5. Each score is multiplied by its weight and the seven results are added. Start from one of the article's two examples or from scratch.</p>
+      <div class="presets" role="group" aria-label="Presets">
+        <button class="chip" data-preset="payroll">Standard payroll tool (≈1.6)</button>
+        <button class="chip" data-preset="oms">Trading order management system (≈4.5)</button>
+        <button class="chip" data-preset="reset">Start from 3s</button>
+      </div>
+      <p class="src" style="margin:-6px 0 16px">The article gives only the totals for its two examples, so the per-criterion scores in these presets are <span class="illus">illustrative</span> choices that reproduce them.</p>
+      <div class="layout">
+        <div id="crits"></div>
+        <div class="sticky">
+          <div class="gaugecard">
+            <h2>Verdict</h2>
+            <div class="score"><span class="num" id="snum">3.00</span><span class="of">/ 5.00</span></div>
+            <span class="verdict" id="sverdict">Mixed</span>
+            <p class="refs" id="sexplain"></p>
+            <div class="bands" id="sbands" aria-hidden="true" style="grid-template-columns:1fr"><div>1.0 to 2.0: Strong buy</div><div>above 2.0 to 2.8: Lean buy</div><div>above 2.8 to 3.4: Mixed, lean buy and extend</div><div>above 3.4 to 4.2: Lean build</div><div>above 4.2 to 5.0: Strong build</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tco" aria-labelledby="th">
+    <div class="wrap">
+      <h2 class="t" id="th">2. What does it cost over five years?</h2>
+      <p class="sub">Buying compounds through seat growth, tier upgrades and usage fees. Building front-loads cost, then flattens into maintenance. The defaults approximate the article's <span class="illus">illustrative</span> MRP example for 40 to 100 users (build $165,000 vs. buy $244,000). Replace them with your own numbers.</p>
+      <div class="tco">
+        <div class="panel">
+          <h3><span class="dot" style="background:var(--build)"></span>Build</h3>
+          <div class="field"><label for="bu">Upfront build ($)</label><input id="bu" type="number" min="0" step="1000" value="80000"></div>
+          <div class="field"><label for="br">Running cost per year ($)</label><input id="br" type="number" min="0" step="500" value="17000"></div>
+          <div class="group">
+            <h3><span class="dot" style="background:var(--buy)"></span>Buy</h3>
+            <div class="field"><label for="yu">Implementation ($)</label><input id="yu" type="number" min="0" step="1000" value="45000"></div>
+            <div class="field"><label for="s0">Seats in year 1</label><input id="s0" type="number" min="0" step="5" value="40"></div>
+            <div class="field"><label for="s5">Seats in year 5</label><input id="s5" type="number" min="0" step="5" value="100"></div>
+            <div class="field"><label for="ps">Price per seat per year ($)</label><input id="ps" type="number" min="0" step="10" value="570"></div>
+            <div class="field"><label for="up">Yearly price increase (%)</label><input id="up" type="number" min="0" step="1" value="0"></div>
+          </div>
+          <p class="src">Seats grow evenly from year 1 to year 5. Tier upgrades can be modelled with the yearly price increase.</p>
+        </div>
+        <div>
+          <div class="totals">
+            <div class="tot"><div class="l">Build, 5 years</div><div class="v" id="tb">$0</div></div>
+            <div class="tot"><div class="l">Buy, 5 years</div><div class="v" id="ty">$0</div></div>
+            <div class="tot"><div class="l" id="tdl">Difference</div><div class="v" id="td">$0</div></div>
+          </div>
+          <div class="panel" style="padding:12px">
+            <svg id="chart" viewBox="0 0 640 300" role="img" aria-labelledby="ctitle cdesc" width="100%">
+              <title id="ctitle">Cumulative five-year cost, build vs. buy</title>
+              <desc id="cdesc">Line chart of cumulative cost by year for building and buying, updated from the inputs.</desc>
+            </svg>
+          </div>
+          <p class="src" id="cross"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gate" aria-labelledby="gh">
+    <div class="wrap">
+      <h2 class="t" id="gh">3. The maintainability gate</h2>
+      <p class="sub">AI lowers the upfront cost of building, not the maintenance. Before you build, the framework asks four questions. If any answer is no, the cost is deferred, not saved.</p>
+      <div class="gate">
+        <label><input type="checkbox" class="g"> Your team can read the code.</label>
+        <label><input type="checkbox" class="g"> It runs in a stack you already use.</label>
+        <label><input type="checkbox" class="g"> It lives under your version control.</label>
+        <label><input type="checkbox" class="g"> It goes through normal code review.</label>
+      </div>
+      <div class="gatemsg" id="gatemsg" role="status"></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="rh">
+    <div class="wrap">
+      <div class="summary">
+        <div>
+          <h2 id="rh">Your result</h2>
+          <p id="r1"></p>
+          <p id="r2"></p>
+          <p id="r3"></p>
+        </div>
+        <div class="ctas" style="justify-content:flex-end">
+          <a class="btn primary" href="https://reflex.dev/demo/">Book a demo</a>
+          <a class="btn ghost" href="https://reflex.dev/blog/build-vs-buy-internal-software/">Read the framework</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="fixes" aria-labelledby="fh">
+    <div class="wrap">
+      <details class="fixes" open>
+        <summary id="fh">What this concept adds</summary>
+        <ul class="fixlist">
+          <li><div><b>Today</b><span class="was">The build vs. buy framework is a long, careful article with a scorecard table, but nothing a reader can fill in.</span></div><div><b>In this concept</b><span>Seven one-tap criteria with live weighted scoring and the article's five verdict bands.</span></div></li>
+          <li><div><b>Today</b><span class="was">The five-year cost argument lives in one static worked example.</span></div><div><b>In this concept</b><span>An editable model with a cumulative cost chart and the crossover year, seeded with that example.</span></div></li>
+          <li><div><b>Today</b><span class="was">The article ends with a generic "Book a demo", with nothing that reflects what the reader just worked out.</span></div><div><b>In this concept</b><span>Every result ends in a personal summary (score, five-year saving, gate status) right next to the demo button, so a buyer leaves with a reason to talk to Reflex.</span></div></li>
+          <li><div><b>Built to be easy to adopt</b><span>Plain HTML, CSS and JS with no dependencies, so it can be embedded in the blog post or rebuilt as a Reflex app in Python.</span></div><div><b>Accessible</b><span>Keyboard friendly radio groups, live verdict announcements, reduced motion support and a chart with a text description.</span></div></li>
+        </ul>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Unofficial concept by Yash Gandhi, a software engineer. Not affiliated with or endorsed by Reflex. The criteria, weights, verdict bands, maintainability questions and worked example are from Reflex's article "Build vs. Buy for Internal Software: A 2026 Decision Framework". Preset scores and default cost inputs are illustrative.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var C = [
+    {id:'diff', name:'Differentiation', w:.20, lo:'Pure commodity', hi:'Core to how you compete'},
+    {id:'fit',  name:'Process fit', w:.15, lo:'Standard workflow', hi:'Nonstandard, no vendor fits'},
+    {id:'cost', name:'Five-year cost', w:.15, lo:'Buying wins at your scale', hi:'Building wins at your scale'},
+    {id:'own',  name:'Ownership requirement', w:.15, lo:'No residency or compliance need', hi:'Hard requirement to own data or deployment'},
+    {id:'mnt',  name:'Maintainability of the likely build', w:.15, lo:'Black-box output', hi:'Code your team can read and run'},
+    {id:'team', name:'Team capacity to own the tail', w:.10, lo:'No spare engineering capacity', hi:'Dedicated owner and roadmap room'},
+    {id:'life', name:'Expected lifespan', w:.10, lo:'Short-lived, one-off', hi:'Multi-year, core to operations'}
+  ];
+  var P = {
+    payroll:{diff:1,fit:1,cost:1,own:2,mnt:2,team:2,life:3},
+    oms:{diff:5,fit:5,cost:4,own:5,mnt:4,team:4,life:4},
+    reset:{diff:3,fit:3,cost:3,own:3,mnt:3,team:3,life:3}
+  };
+  var S = Object.assign({}, P.reset);
+  var host = document.getElementById('crits');
+  C.forEach(function(c){
+    var d=document.createElement('div'); d.className='crit';
+    var btns=''; for(var i=1;i<=5;i++){btns+='<button type="button" role="radio" data-c="'+c.id+'" data-v="'+i+'" aria-label="'+c.name+' score '+i+'">'+i+'</button>';}
+    d.innerHTML='<div class="top"><h3 id="h-'+c.id+'">'+c.name+'</h3><span class="w">weight '+Math.round(c.w*100)+'%</span></div>'+
+      '<div class="ends"><span>1: '+c.lo+'</span><span style="text-align:right">5: '+c.hi+'</span></div>'+
+      '<div class="seg" role="radiogroup" aria-labelledby="h-'+c.id+'">'+btns+'</div><div class="contrib" id="k-'+c.id+'"></div>';
+    host.appendChild(d);
+  });
+  host.addEventListener('click',function(e){var b=e.target.closest('button[data-c]'); if(!b)return; S[b.dataset.c]=+b.dataset.v; render();});
+  host.addEventListener('keydown',function(e){
+    var b=e.target.closest('button[data-c]'); if(!b)return;
+    var k=e.key, v=S[b.dataset.c];
+    if(k==='ArrowRight'||k==='ArrowUp'){v=Math.min(5,v+1);}else if(k==='ArrowLeft'||k==='ArrowDown'){v=Math.max(1,v-1);}else return;
+    e.preventDefault(); S[b.dataset.c]=v; render();
+    var nb=host.querySelector('button[data-c="'+b.dataset.c+'"][data-v="'+v+'"]'); if(nb)nb.focus();
+  });
+  document.querySelectorAll('[data-preset]').forEach(function(b){b.addEventListener('click',function(){S=Object.assign({},P[b.dataset.preset]);render();});});
+
+  function band(x){
+    if(x<=2.0) return {i:0,name:'Strong buy',bg:'var(--buy-2)',fg:'var(--buy)',txt:'This is commodity territory. Buy it and keep your engineers on what differentiates you.'};
+    if(x<=2.8) return {i:1,name:'Lean buy',bg:'var(--buy-2)',fg:'var(--buy)',txt:'Buying is likely the better call. Check the five-year cost before you sign.'};
+    if(x<=3.4) return {i:2,name:'Mixed, lean buy and extend',bg:'var(--mid-2)',fg:'var(--mid)',txt:'Close call. A bought platform you extend may fit, but watch for bending your process to the tool.'};
+    if(x<=4.2) return {i:3,name:'Lean build',bg:'var(--accent-2)',fg:'var(--build)',txt:'Building looks right, as long as the result is code your team can maintain.'};
+    return {i:4,name:'Strong build',bg:'var(--accent-2)',fg:'var(--build)',txt:'This is how you compete. Own the software, and the data and deployment with it.'};
+  }
+  var total=3;
+  function render(){
+    total=0;
+    C.forEach(function(c){
+      total+=S[c.id]*c.w;
+      host.querySelectorAll('button[data-c="'+c.id+'"]').forEach(function(b){var on=+b.dataset.v===S[c.id];b.setAttribute('aria-checked',on?'true':'false');b.tabIndex=on?0:-1;});
+      document.getElementById('k-'+c.id).textContent=S[c.id]+' × '+c.w.toFixed(2)+' = '+(S[c.id]*c.w).toFixed(2);
+    });
+    total=Math.round(total*100)/100;
+    var b=band(total);
+    ['h','s'].forEach(function(p){
+      document.getElementById(p+'num').textContent=total.toFixed(2);
+      var v=document.getElementById(p+'verdict'); v.textContent=b.name; v.style.background=b.bg; v.style.color=b.fg;
+      document.querySelectorAll('#'+p+'bands div').forEach(function(d,i){d.className=i===b.i?'on':'';});
+    });
+    document.getElementById('hpin').style.left=((total-1)/4*100)+'%';
+    document.getElementById('sexplain').textContent=b.txt;
+    summary();
+  }
+
+  // TCO
+  var ids=['bu','br','yu','s0','s5','ps','up'];
+  function num(id){var v=parseFloat(document.getElementById(id).value);return isFinite(v)&&v>=0?v:0;}
+  function money(v){return '$'+Math.round(v).toLocaleString('en-US');}
+  var tco={};
+  function calc(){
+    var bu=num('bu'),br=num('br'),yu=num('yu'),s0=num('s0'),s5=num('s5'),ps=num('ps'),up=num('up')/100;
+    var B=[bu],Y=[yu];
+    for(var y=1;y<=5;y++){
+      var seats=s0+(s5-s0)*(y-1)/4;
+      B.push(B[y-1]+br);
+      Y.push(Y[y-1]+seats*ps*Math.pow(1+up,y-1));
+    }
+    tco={B:B,Y:Y};
+    document.getElementById('tb').textContent=money(B[5]);
+    document.getElementById('ty').textContent=money(Y[5]);
+    var diff=Y[5]-B[5];
+    document.getElementById('tdl').textContent= diff>=0?'Building saves':'Buying saves';
+    document.getElementById('td').textContent=money(Math.abs(diff));
+    document.getElementById('td').style.color= diff>=0?'var(--build)':'var(--buy)';
+    var cross=null; for(var i=1;i<=5;i++){ if(B[i-1]>Y[i-1] && B[i]<=Y[i]){cross=i;break;} }
+    var ct=document.getElementById('cross');
+    if(B[0]<=Y[0] && B[5]<=Y[5]) ct.textContent='Building is cheaper from day one on these inputs.';
+    else if(cross) ct.textContent='Building catches up with buying during year '+cross+' and stays cheaper after that.';
+    else if(B[5]>Y[5]) ct.textContent='On these inputs buying stays cheaper for all five years. More users or a longer lifespan would change that.';
+    else ct.textContent='';
+    draw(B,Y); summary();
+  }
+  function draw(B,Y){
+    var svg=document.getElementById('chart'), W=640,H=300,L=64,R=20,T=18,Bt=40;
+    var max=Math.max.apply(null,B.concat(Y))*1.1||1;
+    function x(i){return L+(W-L-R)*i/5;} function yv(v){return T+(H-T-Bt)*(1-v/max);}
+    var g='';
+    for(var k=0;k<=4;k++){var v=max*k/4;g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yv(v)+'" y2="'+yv(v)+'" stroke="#eeecf6"/><text x="'+(L-8)+'" y="'+(yv(v)+4)+'" font-size="11" fill="#8a85a3" text-anchor="end">$'+Math.round(v/1000)+'k</text>';}
+    for(var i=0;i<=5;i++){g+='<text x="'+x(i)+'" y="'+(H-14)+'" font-size="11" fill="#8a85a3" text-anchor="middle">'+(i===0?'Start':'Year '+i)+'</text>';}
+    function path(a){return a.map(function(v,i){return (i?'L':'M')+x(i).toFixed(1)+' '+yv(v).toFixed(1);}).join(' ');}
+    function dots(a,c){return a.map(function(v,i){return '<circle cx="'+x(i)+'" cy="'+yv(v)+'" r="4" fill="'+c+'"/>';}).join('');}
+    var len=1200;
+    g+='<path d="'+path(Y)+'" fill="none" stroke="#0e8f6a" stroke-width="3" stroke-linejoin="round" stroke-dasharray="'+len+'" stroke-dashoffset="'+(reduce?0:len)+'"><animate attributeName="stroke-dashoffset" to="0" dur="'+(reduce?'0.01':'0.9')+'s" fill="freeze"/></path>'+dots(Y,'#0e8f6a');
+    g+='<path d="'+path(B)+'" fill="none" stroke="#6c4cf5" stroke-width="3" stroke-linejoin="round" stroke-dasharray="'+len+'" stroke-dashoffset="'+(reduce?0:len)+'"><animate attributeName="stroke-dashoffset" to="0" dur="'+(reduce?'0.01':'0.9')+'s" fill="freeze"/></path>'+dots(B,'#6c4cf5');
+    g+='<text x="'+(x(5)-6)+'" y="'+(yv(Y[5])-10)+'" font-size="12" font-weight="700" fill="#0e8f6a" text-anchor="end">Buy</text>';
+    g+='<text x="'+(x(5)-6)+'" y="'+(yv(B[5])+(B[5]>Y[5]?-10:20))+'" font-size="12" font-weight="700" fill="#6c4cf5" text-anchor="end">Build</text>';
+    var keep=svg.querySelectorAll('title,desc'); svg.innerHTML=''; keep.forEach(function(n){svg.appendChild(n);});
+    svg.insertAdjacentHTML('beforeend',g);
+  }
+  ids.forEach(function(id){document.getElementById(id).addEventListener('input',calc);});
+
+  // gate
+  var gates=document.querySelectorAll('.g');
+  function gate(){
+    var ok=0; gates.forEach(function(g){if(g.checked)ok++;});
+    var m=document.getElementById('gatemsg');
+    if(ok===4){m.textContent='All four pass. If you build, the savings are real, not deferred.';m.style.background='var(--buy-2)';m.style.color='var(--buy)';}
+    else{m.textContent=(4-ok)+' of 4 not met yet. Until they are, a build only defers cost.';m.style.background='var(--mid-2)';m.style.color='#7a4b00';}
+    summary();
+  }
+  gates.forEach(function(g){g.addEventListener('change',gate);});
+
+  function summary(){
+    if(!tco.B) return;
+    var b=band(total), d=tco.Y[5]-tco.B[5], ok=0; gates.forEach(function(g){if(g.checked)ok++;});
+    document.getElementById('r1').textContent='Scorecard: '+total.toFixed(2)+' out of 5, which is "'+b.name+'".';
+    document.getElementById('r2').textContent='Five-year cost: '+(d>=0?'building saves ':'buying saves ')+money(Math.abs(d))+' on your inputs.';
+    document.getElementById('r3').textContent='Maintainability gate: '+ok+' of 4 checks met.'+(b.i>=3&&ok<4?' Close the gaps before you build.':'');
+  }
+
+  render(); calc(); gate();
+})();
+</script>
+</body>
+</html>
