@@ -3,145 +3,231 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Build or buy? An interactive scorecard for Reflex (unofficial concept by Yash Gandhi)</title>
-<meta name="description" content="An unofficial concept: Reflex's 2026 build vs. buy framework for internal software, turned into an interactive weighted scorecard, five-year cost model and maintainability check.">
+<title>Build vs. Buy Scorecard and Five-Year Cost Calculator (unofficial tool for Reflex's framework)</title>
+<meta name="description" content="Score an internal software decision on Reflex's seven weighted criteria, model five-year cost of building vs. buying, check the maintainability gate, then share a link or print a one-page summary for your CFO.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Build or buy? Reflex's decision framework, made interactive (unofficial concept)">
-<meta property="og:description" content="Score seven criteria, model five-year cost and get a verdict, using the weights and bands from Reflex's own framework.">
+<meta property="og:title" content="Build vs. Buy Scorecard and Five-Year Cost Calculator">
+<meta property="og:description" content="Reflex's 2026 build vs. buy framework as a working tool: weighted scorecard, five-year TCO with crossover, maintainability gate, shareable link and printable one-page summary. Unofficial.">
 <meta property="og:url" content="https://yashgandhi876.github.io/reflex-concept/">
 <meta property="og:image" content="https://yashgandhi876.github.io/reflex-concept/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Build or buy? Reflex's decision framework, made interactive">
-<meta name="twitter:description" content="A weighted scorecard and five-year cost model from Reflex's 2026 framework. Unofficial concept.">
+<meta name="twitter:title" content="Build vs. Buy Scorecard and Five-Year Cost Calculator">
+<meta name="twitter:description" content="Score seven weighted criteria, model five-year cost, share the result as a link or print a one-page summary. Unofficial tool based on Reflex's framework.">
+<meta name="twitter:image" content="https://yashgandhi876.github.io/reflex-concept/og.png">
 <link rel="canonical" href="https://yashgandhi876.github.io/reflex-concept/">
-<meta name="theme-color" content="#f7f6fb">
+<meta name="theme-color" content="#fbfafc">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f7f6fb; --card:#ffffff; --ink:#17142a; --muted:#5d5878; --soft:#8a85a3; --line:#e6e3f0;
-  --accent:#6c4cf5; --accent-2:#e9e4ff; --buy:#0e8f6a; --buy-2:#dcf5ec; --build:#6c4cf5; --mid:#c27a00; --mid-2:#fff1d6; --warn:#c2410c;
-  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --bg:#fbfafc; --card:#fff; --ink:#1a1523; --muted:#625f6e; --soft:#74718a; --line:#e9e7ef; --line-2:#f3f2f7;
+  --accent:#6e56cf; --accent-ink:#5746af; --accent-2:#efebfd;
+  --buy:#0d8a7a; --buy-2:#e0f5f1; --mid:#a35200; --mid-2:#fff1e0; --err:#c62a2f; --err-2:#fdecec;
+  --sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --r:14px; --shadow:0 1px 2px rgba(26,21,35,.04),0 12px 32px -18px rgba(70,50,160,.28);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;-webkit-font-smoothing:antialiased}
-a{color:var(--accent)}
-.banner{position:fixed;top:0;left:0;right:0;z-index:50;background:#17142a;color:#fff;font-size:13px;font-weight:600;text-align:center;padding:7px 12px}
-.wrap{max-width:1140px;margin:0 auto;padding:0 22px}
-nav{display:flex;align-items:center;justify-content:space-between;padding:58px 0 10px}
-.brand{font-weight:800;font-size:19px;letter-spacing:-.02em}
-.brand small{font-weight:500;color:var(--soft);font-size:12.5px;margin-left:8px}
-nav .links{display:flex;gap:18px;font-size:14px}
-nav .links a{color:var(--muted);text-decoration:none}
-.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center;padding:34px 0 56px}
-.eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);background:var(--accent-2);border-radius:99px;padding:5px 12px;margin-bottom:16px}
-h1{font-size:clamp(38px,5.2vw,60px);line-height:1.03;letter-spacing:-.035em;margin:0 0 16px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:var(--accent-ink)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #b6a6f2;outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.banner{background:var(--ink);color:#fff;font-size:12.5px;font-weight:600;text-align:center;padding:7px 12px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 0}
+.mark{font-weight:800;letter-spacing:-.02em;font-size:15px;display:flex;align-items:center;gap:8px}
+.mark i{display:inline-block;width:18px;height:18px;border-radius:5px;background:linear-gradient(135deg,var(--accent),#9e8cfc)}
+.top nav{display:flex;gap:16px;font-size:13.5px}
+.top nav a{color:var(--muted);text-decoration:none}
+.top nav a:hover{color:var(--ink)}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:36px;align-items:start;padding:34px 0 40px}
+.eyebrow{display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent-2);border-radius:99px;padding:4px 11px;margin-bottom:14px}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.05;letter-spacing:-.035em;margin:0 0 14px;font-weight:800}
 h1 span{color:var(--accent)}
-.lede{font-size:18px;color:var(--muted);margin:0 0 24px;max-width:33em}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:10px;font-weight:700;text-decoration:none;font-size:15px;border:1px solid transparent;font-family:inherit;cursor:pointer}
+.lede{font-size:17px;color:var(--muted);margin:0 0 20px;max-width:36em}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px}
+.meta label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.txt{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14.5px}
+.txt:hover{border-color:#d6d2e2}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 15px;border-radius:10px;font-weight:600;text-decoration:none;font-size:14px;border:1px solid transparent;cursor:pointer;transition:transform .15s,background .15s,border-color .15s}
+.btn:active{transform:translateY(1px)}
 .btn.primary{background:var(--accent);color:#fff}
-.btn.ghost{border-color:var(--line);color:var(--ink);background:#fff}
-.ctas{display:flex;gap:12px;flex-wrap:wrap}
-.src{font-size:12.5px;color:var(--soft);margin-top:14px}
-/* gauge */
-.gaugecard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 20px 50px -30px rgba(40,20,120,.35)}
-.gaugecard h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin:0 0 6px}
-.score{display:flex;align-items:baseline;gap:10px}
-.score .num{font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.btn.primary:hover{background:var(--accent-ink)}
+.btn.ghost{border-color:var(--line);background:#fff;color:var(--ink)}
+.btn.ghost:hover{border-color:#cfc8ea}
+.btn svg{width:16px;height:16px}
+.note{font-size:12.5px;color:var(--soft);margin:10px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.live{padding:20px}
+.kick{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);font-weight:700;margin:0 0 6px}
+.score{display:flex;align-items:baseline;gap:8px}
+.score .num{font-size:56px;font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
 .score .of{color:var(--soft);font-weight:600}
-.verdict{display:inline-block;margin:8px 0 14px;padding:5px 12px;border-radius:99px;font-weight:800;font-size:14px}
-.track{position:relative;height:14px;border-radius:99px;background:linear-gradient(90deg,var(--buy) 0%,#7cc7a6 25%,#e3b54a 50%,#9f86ff 70%,var(--build) 100%)}
-.pin{position:absolute;top:-6px;width:4px;height:26px;background:var(--ink);border-radius:2px;transform:translateX(-2px);transition:left .5s cubic-bezier(.2,.8,.2,1)}
+.verdict{display:inline-block;margin:10px 0 14px;padding:4px 11px;border-radius:99px;font-weight:700;font-size:13.5px}
+.v-buy{background:var(--buy-2);color:var(--buy)} .v-mid{background:var(--mid-2);color:var(--mid)} .v-build{background:var(--accent-2);color:var(--accent-ink)}
+.track{position:relative;height:10px;border-radius:99px;background:linear-gradient(90deg,#0d8a7a 0%,#5cbfad 25%,#e5a23c 48%,#a594f0 70%,#6e56cf 100%)}
+.pin{position:absolute;top:-6px;width:4px;height:22px;background:var(--ink);border-radius:2px;transform:translateX(-2px);transition:left .45s cubic-bezier(.2,.8,.2,1)}
 .ticks{display:flex;justify-content:space-between;font-size:11px;color:var(--soft);margin-top:6px}
-.bands{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:12px;font-size:11px;text-align:center;color:var(--muted)}
-.bands div{padding:6px 2px;border-radius:8px;background:#f3f1fa}
-.bands div.on{background:var(--ink);color:#fff;font-weight:700}
-.refs{font-size:12.5px;color:var(--muted);margin-top:12px}
-section{padding:60px 0;border-top:1px solid var(--line)}
-h2.t{font-size:clamp(26px,3.2vw,38px);letter-spacing:-.03em;line-height:1.1;margin:0 0 10px}
-.sub{color:var(--muted);max-width:46em;margin:0 0 26px;font-size:16.5px}
-.layout{display:grid;grid-template-columns:1fr 340px;gap:26px;align-items:start}
-.sticky{position:sticky;top:52px}
-.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.chip{font-family:inherit;font-size:13px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 12px;cursor:pointer;color:var(--ink)}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.mini div{background:var(--line-2);border-radius:10px;padding:9px 11px}
+.mini b{display:block;font-size:11px;color:var(--soft);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.mini span{font-weight:700;font-variant-numeric:tabular-nums}
+section{padding:52px 0;border-top:1px solid var(--line)}
+h2.t{font-size:clamp(23px,2.8vw,32px);letter-spacing:-.025em;line-height:1.15;margin:0 0 8px}
+.sub{color:var(--muted);max-width:50em;margin:0 0 22px}
+.illus{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mid);background:var(--mid-2);border-radius:5px;padding:1px 6px;vertical-align:1px}
+.layout{display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:start}
+.sticky{position:sticky;top:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{font-size:13px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer}
 .chip:hover{border-color:var(--accent)}
-.crit{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:10px}
-.crit .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.crit h3{margin:0;font-size:16.5px}
-.crit .w{font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-2);border-radius:6px;padding:2px 8px;white-space:nowrap}
-.crit .ends{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--soft);margin:6px 0 10px}
+.chip[aria-pressed="true"]{background:var(--accent-2);border-color:#cbbff7;color:var(--accent-ink);font-weight:600}
+.crit{padding:15px 16px;margin-bottom:10px}
+.crit .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.crit h3{margin:0;font-size:15.5px;font-weight:700}
+.w{font-size:11.5px;font-weight:700;color:var(--accent-ink);background:var(--accent-2);border-radius:6px;padding:2px 7px;white-space:nowrap}
+.ends{display:flex;justify-content:space-between;gap:12px;font-size:12.5px;color:var(--soft);margin:5px 0 10px}
+.ends span:last-child{text-align:right}
 .seg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.seg button{font-family:inherit;font-size:15px;font-weight:700;padding:9px 0;border-radius:10px;border:1px solid var(--line);background:#fbfaff;color:var(--muted);cursor:pointer;transition:all .15s}
+.seg button{font-size:15px;font-weight:700;padding:8px 0;border-radius:9px;border:1px solid var(--line);background:#fcfcfe;color:var(--muted);cursor:pointer;transition:background .15s,color .15s,transform .15s}
+.seg button:hover{border-color:#cbbff7}
 .seg button[aria-checked="true"]{background:var(--accent);border-color:var(--accent);color:#fff;transform:translateY(-1px)}
-.seg button:focus-visible,.chip:focus-visible,.btn:focus-visible{outline:3px solid #b9a8ff;outline-offset:2px}
-.contrib{font-size:12px;color:var(--soft);margin-top:8px;text-align:right}
-/* tco */
-.tco{display:grid;grid-template-columns:330px 1fr;gap:26px;align-items:start}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-.panel h3{margin:0 0 10px;font-size:15px}
-.field{display:grid;grid-template-columns:1fr 120px;gap:8px;align-items:center;margin-bottom:9px;font-size:14px;color:var(--muted)}
-.field input{font-family:var(--mono);font-size:14px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;width:100%;text-align:right;color:var(--ink);background:#fbfaff}
-.group{border-top:1px dashed var(--line);padding-top:12px;margin-top:12px}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
-.totals{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px}
-.tot{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-.tot .l{font-size:12px;color:var(--soft);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
-.tot .v{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.contrib{font-family:var(--mono);font-size:12px;color:var(--soft);margin-top:7px;text-align:right}
+.bandlist{list-style:none;padding:0;margin:8px 0 0;font-size:12.5px;color:var(--muted)}
+.bandlist li{padding:6px 9px;border-radius:8px;display:flex;justify-content:space-between;gap:8px}
+.bandlist li.on{background:var(--ink);color:#fff;font-weight:600}
+.guide{font-size:13.5px;color:var(--muted);margin:0}
+.tco{display:grid;grid-template-columns:340px 1fr;gap:24px;align-items:start}
+.panel{padding:16px}
+.panel h3{margin:0 0 10px;font-size:14.5px;display:flex;align-items:center;gap:7px}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.f{display:grid;grid-template-columns:1fr 118px;gap:8px;align-items:center;margin-bottom:8px;font-size:13.5px;color:var(--muted)}
+.f input,.f select,.seats input{font-family:var(--mono);font-size:13.5px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;width:100%;text-align:right;background:#fcfcfe}
+.f select{text-align:left;font-family:var(--sans)}
+input[aria-invalid="true"]{border-color:var(--err)!important;background:var(--err-2)!important}
+.hint{grid-column:1/-1;font-size:11.5px;color:var(--soft);margin:-4px 0 2px}
+.grp{border-top:1px dashed var(--line);padding-top:12px;margin-top:12px}
+.seats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:4px 0 10px}
+.seats label{font-size:11px;color:var(--soft);display:block;text-align:center;margin-bottom:3px}
+.err{display:none;background:var(--err-2);color:var(--err);border-radius:10px;padding:10px 12px;font-size:13px;font-weight:600;margin:0 0 12px}
+.err.show{display:block}
+.totals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.tot{padding:13px 14px}
+.tot .l{font-size:11px;color:var(--soft);text-transform:uppercase;letter-spacing:.07em;font-weight:700}
+.tot .v{font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.chartbox{padding:10px 10px 4px}
 svg text{font-family:var(--sans)}
-.illus{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7a4b00;background:var(--mid-2);border-radius:5px;padding:1px 6px;vertical-align:2px}
-/* gate */
+.cross{font-size:14px;color:var(--ink);font-weight:600;margin:12px 0 4px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:7px 8px;border-bottom:1px solid var(--line-2);text-align:right;white-space:nowrap}
+.tbl th:first-child,.tbl td:first-child{text-align:left}
+.tbl th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);font-weight:700}
+.tblwrap{overflow-x:auto;margin-top:12px}
+details.yr summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--accent-ink);margin-top:10px}
 .gate{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.gate label{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;font-size:15px}
-.gate input{width:20px;height:20px;accent-color:var(--accent);margin-top:2px;flex:none}
-.gatemsg{margin-top:14px;padding:14px 16px;border-radius:12px;font-weight:600}
-/* summary */
-.summary{background:#17142a;color:#fff;border-radius:22px;padding:30px;display:grid;grid-template-columns:1.2fr .8fr;gap:24px;align-items:center}
-.summary h2{margin:0 0 10px;font-size:30px;letter-spacing:-.02em}
-.summary p{color:#cfcbe6;margin:0 0 8px}
-.summary .btn.ghost{background:transparent;color:#fff;border-color:#3b3657}
-details.fixes{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 22px}
-details.fixes summary{cursor:pointer;font-weight:800;font-size:20px;padding:14px 0}
-.fixlist{list-style:none;padding:0;margin:0 0 14px}
-.fixlist li{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:14px 0;border-top:1px solid var(--line)}
-.fixlist b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin-bottom:4px}
-.fixlist .was{color:var(--warn)}
-footer{padding:36px 0 60px;color:var(--soft);font-size:13px;border-top:1px solid var(--line)}
-@media (max-width:920px){
-  .hero,.layout,.tco,.summary{grid-template-columns:1fr}
+.gate label{display:flex;gap:12px;align-items:flex-start;padding:13px 15px;cursor:pointer;font-size:14.5px}
+.gate input{width:19px;height:19px;accent-color:var(--accent);margin-top:2px;flex:none}
+.gatemsg{margin-top:12px;padding:12px 14px;border-radius:10px;font-weight:600;font-size:14px}
+/* one-page summary */
+.sheet{padding:30px 34px;max-width:860px;margin:0 auto}
+.sheet header{display:flex;justify-content:space-between;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:16px}
+.sheet h3{margin:0;font-size:22px;letter-spacing:-.02em}
+.sheet .who{font-size:13px;color:var(--muted);text-align:right}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--soft)}
+.kpi span{font-size:20px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi small{display:block;font-size:12px;color:var(--muted)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.sheet h4{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--soft);margin:0 0 6px}
+.sheet p{margin:0 0 8px;font-size:13px}
+.sheet .tbl{font-size:12px}
+.sheet .tbl th,.sheet .tbl td{padding:5px 6px}
+.fine{font-size:11px;color:var(--soft);border-top:1px solid var(--line);padding-top:10px;margin-top:14px}
+.sumactions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60;max-width:calc(100% - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.linkbox{display:none;margin-top:10px}
+.linkbox.show{display:block}
+footer{padding:34px 0 56px;color:var(--soft);font-size:12.5px;border-top:1px solid var(--line)}
+footer h2{font-size:13px;color:var(--muted);margin:0 0 8px}
+footer ol{padding-left:18px;margin:0 0 14px}
+footer li{margin-bottom:4px;word-break:break-word}
+@media (max-width:940px){
+  .hero,.layout,.tco,.cols{grid-template-columns:1fr}
   .sticky{position:static}
   .gate{grid-template-columns:1fr}
-  .totals{grid-template-columns:1fr}
-  .fixlist li{grid-template-columns:1fr;gap:6px}
-  nav .links{display:none}
+  .top nav{display:none}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media (max-width:560px){
+  .wrap{padding:0 14px}
+  .meta,.totals,.kpis,.mini{grid-template-columns:1fr}
+  .f{grid-template-columns:1fr 104px}
+  .sheet{padding:20px 16px}
+  .sheet header{flex-direction:column}
+  .sheet .who{text-align:left}
+  .score .num{font-size:46px}
+  .seg button{padding:9px 0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#fff;font-size:11px}
+  .banner,.wrap>.top,.wrap>.hero,main>section:not(#summary),footer,.toast,.sumactions,#summary h2.t,#summary .sub{display:none!important}
+  #summary{padding:0;border:0}
+  #summary .wrap{max-width:none;padding:0}
+  .sheet{box-shadow:none;border:0;padding:0;max-width:none;break-inside:avoid}
+  .kpi,.tbl th,.tbl td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .cols{grid-template-columns:1fr 1fr}
+  .kpis{grid-template-columns:repeat(3,1fr)}
+  .sheet .fine{word-break:break-all}
+}
+.ln{stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw .9s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.ln{stroke-dasharray:none;stroke-dashoffset:0;animation:none}}
 </style>
 </head>
 <body>
-<div class="banner" role="note">Unofficial concept by Yash Gandhi. Not affiliated with or endorsed by Reflex.</div>
+<div class="banner" role="note">Unofficial tool by Yash Gandhi. Not affiliated with or endorsed by Reflex.</div>
 
 <div class="wrap">
-  <nav aria-label="Concept sections">
-    <div class="brand">Reflex <small>build vs. buy, interactive concept</small></div>
-    <div class="links"><a href="#score">Scorecard</a><a href="#tco">Five-year cost</a><a href="#gate">Maintainability</a><a href="#fixes">What this fixes</a></div>
-  </nav>
+  <div class="top">
+    <div class="mark"><i aria-hidden="true"></i>Build vs. Buy Scorecard</div>
+    <nav aria-label="Sections"><a href="#score">Scorecard</a><a href="#tco">Five-year cost</a><a href="#gate">Maintainability</a><a href="#summary">One-page summary</a></nav>
+  </div>
 
   <header class="hero">
     <div>
-      <span class="eyebrow">From the Reflex blog, made interactive</span>
-      <h1>Build or buy? <span>Score it in two minutes.</span></h1>
-      <p class="lede">Reflex's 2026 decision framework for internal software, with its seven weighted criteria, five verdict bands and five-year cost logic, turned into a tool a buyer can actually use. Eventually, having software built for a problem should be as ordinary as buying it.</p>
-      <div class="ctas"><a class="btn primary" href="#score">Score my project</a><a class="btn ghost" href="#tco">Model five-year cost</a></div>
-      <p class="src">Criteria, weights, bands and the worked example come from "Build vs. Buy for Internal Software: A 2026 Decision Framework" on reflex.dev. The closing line of the paragraph is from Reflex's Series A post.</p>
+      <span class="eyebrow">Based on Reflex's 2026 decision framework</span>
+      <h1>Build or buy? <span>Score it, cost it, share it.</span></h1>
+      <p class="lede">Score an internal software decision on the framework's seven weighted criteria, model what each option costs over five years, run the maintainability gate, then send a link or a one-page summary to whoever signs off.</p>
+      <div class="meta">
+        <div><label for="proj">Project</label><input class="txt" id="proj" maxlength="80" placeholder="e.g. MRP approvals rework" autocomplete="off"></div>
+        <div><label for="org">Prepared for</label><input class="txt" id="org" maxlength="80" placeholder="e.g. Operations team" autocomplete="off"></div>
+      </div>
+      <div class="actions">
+        <button class="btn primary" type="button" data-act="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Copy share link</button>
+        <button class="btn ghost" type="button" data-act="print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V2h12v7"/><rect x="6" y="14" width="12" height="8"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/></svg>Print one-page summary</button>
+      </div>
+      <div class="linkbox" id="linkbox"><label class="sr" for="linkout">Share link</label><input class="txt" id="linkout" readonly></div>
+      <p class="note">Everything runs in your browser. Nothing is sent anywhere; the share link carries your inputs in its #fragment.</p>
+      <div class="err" id="hasherr" role="alert"></div>
     </div>
-    <aside class="gaugecard" aria-live="polite" aria-label="Live verdict">
-      <h2>Your weighted score</h2>
+    <aside class="card live" aria-label="Live result">
+      <p class="kick">Weighted score</p>
       <div class="score"><span class="num" id="hnum">3.00</span><span class="of">/ 5.00</span></div>
-      <span class="verdict" id="hverdict">Mixed</span>
+      <span class="verdict" id="hverdict" aria-live="polite">Mixed</span>
       <div class="track" aria-hidden="true"><div class="pin" id="hpin" style="left:50%"></div></div>
       <div class="ticks" aria-hidden="true"><span>1.0 buy</span><span>3.0</span><span>build 5.0</span></div>
-      <div class="bands" id="hbands" aria-hidden="true"><div>Strong buy</div><div>Lean buy</div><div>Buy and extend</div><div>Lean build</div><div>Strong build</div></div>
-      <p class="refs">For reference, the article scores a standard payroll tool at 1.6 and a trading order management system with firm-specific logic at 4.5.</p>
+      <div class="mini">
+        <div><b>Five-year gap</b><span id="hgap">$0</span></div>
+        <div><b>Gate</b><span id="hgate">0 of 4</span></div>
+      </div>
     </aside>
   </header>
 </div>
@@ -149,23 +235,30 @@ footer{padding:36px 0 60px;color:var(--soft);font-size:13px;border-top:1px solid
 <main>
   <section id="score" aria-labelledby="sh">
     <div class="wrap">
-      <h2 class="t" id="sh">1. The scorecard</h2>
-      <p class="sub">Score each criterion from 1 to 5. Each score is multiplied by its weight and the seven results are added. Start from one of the article's two examples or from scratch.</p>
-      <div class="presets" role="group" aria-label="Presets">
-        <button class="chip" data-preset="payroll">Standard payroll tool (≈1.6)</button>
-        <button class="chip" data-preset="oms">Trading order management system (≈4.5)</button>
-        <button class="chip" data-preset="reset">Start from 3s</button>
+      <h2 class="t" id="sh">1. Scorecard</h2>
+      <p class="sub">Score each criterion from 1 to 5. The framework defines what a 1 and a 5 look like; 2, 3 and 4 are the ground between. Each score is multiplied by its weight and the seven results are added.</p>
+      <div class="chips" role="group" aria-label="Start from an example">
+        <button class="chip" type="button" data-preset="payroll" aria-pressed="false">Standard payroll tool (1.60)</button>
+        <button class="chip" type="button" data-preset="oms" aria-pressed="false">Trading order management system (4.50)</button>
+        <button class="chip" type="button" data-preset="mid" aria-pressed="false">All 3s</button>
       </div>
-      <p class="src" style="margin:-6px 0 16px">The article gives only the totals for its two examples, so the per-criterion scores in these presets are <span class="illus">illustrative</span> choices that reproduce them.</p>
+      <p class="note" style="margin:-4px 0 16px">The article publishes only the totals for these two examples. The per-criterion scores behind each preset are <span class="illus">illustrative</span> and chosen to reproduce those totals exactly.</p>
       <div class="layout">
         <div id="crits"></div>
         <div class="sticky">
-          <div class="gaugecard">
-            <h2>Verdict</h2>
+          <div class="card live">
+            <p class="kick">Verdict</p>
             <div class="score"><span class="num" id="snum">3.00</span><span class="of">/ 5.00</span></div>
             <span class="verdict" id="sverdict">Mixed</span>
-            <p class="refs" id="sexplain"></p>
-            <div class="bands" id="sbands" aria-hidden="true" style="grid-template-columns:1fr"><div>1.0 to 2.0: Strong buy</div><div>above 2.0 to 2.8: Lean buy</div><div>above 2.8 to 3.4: Mixed, lean buy and extend</div><div>above 3.4 to 4.2: Lean build</div><div>above 4.2 to 5.0: Strong build</div></div>
+            <p class="guide" id="sguide"></p>
+            <ul class="bandlist" id="sbands" aria-label="Verdict bands">
+              <li><span>Strong buy</span><span>1.0 to 2.0</span></li>
+              <li><span>Lean buy</span><span>above 2.0 to 2.8</span></li>
+              <li><span>Mixed, lean toward buy and extend</span><span>above 2.8 to 3.4</span></li>
+              <li><span>Lean build</span><span>above 3.4 to 4.2</span></li>
+              <li><span>Strong build</span><span>above 4.2 to 5.0</span></li>
+            </ul>
+            <p class="note">Band names and ranges are from the article. The one-line guidance is a plain reading of each band.</p>
           </div>
         </div>
       </div>
@@ -174,36 +267,50 @@ footer{padding:36px 0 60px;color:var(--soft);font-size:13px;border-top:1px solid
 
   <section id="tco" aria-labelledby="th">
     <div class="wrap">
-      <h2 class="t" id="th">2. What does it cost over five years?</h2>
-      <p class="sub">Buying compounds through seat growth, tier upgrades and usage fees. Building front-loads cost, then flattens into maintenance. The defaults approximate the article's <span class="illus">illustrative</span> MRP example for 40 to 100 users (build $165,000 vs. buy $244,000). Replace them with your own numbers.</p>
+      <h2 class="t" id="th">2. Five-year cost</h2>
+      <p class="sub">Buying compounds with seat growth, tier upgrades and renewal uplifts. Building front-loads cost, then flattens into upkeep. The defaults reproduce the article's <span class="illus">illustrative</span> MRP example exactly: build $80,000 + $85,000 = $165,000, buy $45,000 + $199,000 = $244,000, with the curves crossing between year two and year three.</p>
       <div class="tco">
-        <div class="panel">
-          <h3><span class="dot" style="background:var(--build)"></span>Build</h3>
-          <div class="field"><label for="bu">Upfront build ($)</label><input id="bu" type="number" min="0" step="1000" value="80000"></div>
-          <div class="field"><label for="br">Running cost per year ($)</label><input id="br" type="number" min="0" step="500" value="17000"></div>
-          <div class="group">
+        <div class="card panel">
+          <div class="err" id="tcoerr" role="alert"></div>
+          <h3><span class="dot" style="background:var(--accent)"></span>Build</h3>
+          <div class="f"><label for="bu">Upfront build ($)</label><input id="bu" inputmode="numeric" type="number" min="0" step="1000"></div>
+          <div class="f"><label for="br">Upkeep per year ($)</label><input id="br" inputmode="numeric" type="number" min="0" step="500"><span class="hint">Article: about 15% of one engineer's time a year.</span></div>
+          <div class="grp">
             <h3><span class="dot" style="background:var(--buy)"></span>Buy</h3>
-            <div class="field"><label for="yu">Implementation ($)</label><input id="yu" type="number" min="0" step="1000" value="45000"></div>
-            <div class="field"><label for="s0">Seats in year 1</label><input id="s0" type="number" min="0" step="5" value="40"></div>
-            <div class="field"><label for="s5">Seats in year 5</label><input id="s5" type="number" min="0" step="5" value="100"></div>
-            <div class="field"><label for="ps">Price per seat per year ($)</label><input id="ps" type="number" min="0" step="10" value="570"></div>
-            <div class="field"><label for="up">Yearly price increase (%)</label><input id="up" type="number" min="0" step="1" value="0"></div>
+            <div class="f"><label for="yi">Implementation ($)</label><input id="yi" inputmode="numeric" type="number" min="0" step="1000"></div>
+            <div class="f"><label for="yp">Price per seat per year, year 1 ($)</label><input id="yp" inputmode="decimal" type="number" min="0" step="10"></div>
+            <div style="font-size:13.5px;color:var(--muted)">Seats each year</div>
+            <div class="seats" id="seats"></div>
+            <div class="f"><label for="tp">Tier upgrade (% on seat price)</label><input id="tp" inputmode="decimal" type="number" min="0" max="500" step="5"></div>
+            <div class="f"><label for="ty">Tier upgrade from</label><select id="ty"></select></div>
+            <div class="f"><label for="rp">Renewal uplift (% on seat price)</label><input id="rp" inputmode="decimal" type="number" min="0" max="500" step="1"></div>
+            <div class="f"><label for="ry">Renewal uplift from</label><select id="ry"></select></div>
+            <div class="f"><label for="yx">Other fees per year ($)</label><input id="yx" inputmode="numeric" type="number" min="0" step="500"><span class="hint">Usage, AI add-ons, integrations. Not in the article's example.</span></div>
           </div>
-          <p class="src">Seats grow evenly from year 1 to year 5. Tier upgrades can be modelled with the yearly price increase.</p>
+          <div class="row"><button class="btn ghost" type="button" id="tcoreset">Reset to article example</button></div>
+          <p class="note">The article gives totals, not a seat price or year-by-year split. The default seat path ($400 a seat, +25% tier upgrade in year 2, +20% renewal uplift from year 3, 40/60/70/85/100 seats) is <span class="illus">illustrative</span>, chosen so every published number matches.</p>
         </div>
         <div>
           <div class="totals">
-            <div class="tot"><div class="l">Build, 5 years</div><div class="v" id="tb">$0</div></div>
-            <div class="tot"><div class="l">Buy, 5 years</div><div class="v" id="ty">$0</div></div>
-            <div class="tot"><div class="l" id="tdl">Difference</div><div class="v" id="td">$0</div></div>
+            <div class="card tot"><div class="l">Build, 5 years</div><div class="v" id="tb">$0</div></div>
+            <div class="card tot"><div class="l">Buy, 5 years</div><div class="v" id="tyv">$0</div></div>
+            <div class="card tot"><div class="l" id="tdl">Difference</div><div class="v" id="td">$0</div></div>
           </div>
-          <div class="panel" style="padding:12px">
+          <div class="card chartbox">
             <svg id="chart" viewBox="0 0 640 300" role="img" aria-labelledby="ctitle cdesc" width="100%">
               <title id="ctitle">Cumulative five-year cost, build vs. buy</title>
-              <desc id="cdesc">Line chart of cumulative cost by year for building and buying, updated from the inputs.</desc>
+              <desc id="cdesc">Line chart of cumulative cost by year for building and buying.</desc>
             </svg>
           </div>
-          <p class="src" id="cross"></p>
+          <p class="cross" id="cross" aria-live="polite"></p>
+          <div class="row">
+            <button class="btn ghost" type="button" id="usecost">Use as the "Five-year cost" score</button>
+            <span class="note" id="costhint" style="margin:0"></span>
+          </div>
+          <details class="yr" open>
+            <summary>Year-by-year table</summary>
+            <div class="tblwrap"><table class="tbl" id="yrtbl"><caption class="sr">Year by year costs</caption></table></div>
+          </details>
         </div>
       </div>
     </div>
@@ -211,187 +318,396 @@ footer{padding:36px 0 60px;color:var(--soft);font-size:13px;border-top:1px solid
 
   <section id="gate" aria-labelledby="gh">
     <div class="wrap">
-      <h2 class="t" id="gh">3. The maintainability gate</h2>
-      <p class="sub">AI lowers the upfront cost of building, not the maintenance. Before you build, the framework asks four questions. If any answer is no, the cost is deferred, not saved.</p>
+      <h2 class="t" id="gh">3. Maintainability gate</h2>
+      <p class="sub">The framework puts one gate on any build before development starts. Here it is split into four checks. If any answer is no, the article treats the cost as deferred, not saved.</p>
       <div class="gate">
-        <label><input type="checkbox" class="g"> Your team can read the code.</label>
-        <label><input type="checkbox" class="g"> It runs in a stack you already use.</label>
-        <label><input type="checkbox" class="g"> It lives under your version control.</label>
-        <label><input type="checkbox" class="g"> It goes through normal code review.</label>
+        <label class="card"><input type="checkbox" class="g"> Your team can read the code.</label>
+        <label class="card"><input type="checkbox" class="g"> It runs in a stack you already use.</label>
+        <label class="card"><input type="checkbox" class="g"> It lives under your own version control.</label>
+        <label class="card"><input type="checkbox" class="g"> It gets reviewed the way your team normally reviews code.</label>
       </div>
       <div class="gatemsg" id="gatemsg" role="status"></div>
     </div>
   </section>
 
-  <section aria-labelledby="rh">
+  <section id="summary" aria-labelledby="rh">
     <div class="wrap">
-      <div class="summary">
-        <div>
-          <h2 id="rh">Your result</h2>
-          <p id="r1"></p>
-          <p id="r2"></p>
-          <p id="r3"></p>
+      <h2 class="t" id="rh">4. One-page summary</h2>
+      <p class="sub">This is exactly what prints. Use Print and choose "Save as PDF" to attach it to an approval email, or copy the share link so the reader sees the same inputs.</p>
+      <article class="card sheet" aria-label="Decision summary">
+        <header>
+          <div><h3 id="pTitle">Build vs. buy decision</h3><div style="font-size:13px;color:var(--muted)" id="pOrg"></div></div>
+          <div class="who"><div id="pDate"></div><div>Framework: Reflex, "Build vs. Buy for Internal Software: A 2026 Decision Framework"</div></div>
+        </header>
+        <div class="kpis">
+          <div class="kpi"><b>Weighted score</b><span id="pScore">3.00</span><small id="pVerdict"></small></div>
+          <div class="kpi"><b>Five-year cost</b><span id="pGap">$0</span><small id="pGapL"></small></div>
+          <div class="kpi"><b>Maintainability gate</b><span id="pGate">0 of 4</span><small id="pGateL"></small></div>
         </div>
-        <div class="ctas" style="justify-content:flex-end">
-          <a class="btn primary" href="https://reflex.dev/demo/">Book a demo</a>
-          <a class="btn ghost" href="https://reflex.dev/blog/build-vs-buy-internal-software/">Read the framework</a>
+        <div class="cols">
+          <div>
+            <h4>Scorecard</h4>
+            <table class="tbl" id="pCrit"></table>
+          </div>
+          <div>
+            <h4>Five-year cost (cumulative)</h4>
+            <table class="tbl" id="pCost"></table>
+            <p style="margin-top:8px" id="pCross"></p>
+          </div>
         </div>
+        <h4 style="margin-top:14px">Reading</h4>
+        <p id="pRead"></p>
+        <p class="fine">Method: each criterion is scored 1 to 5 and multiplied by its weight (Differentiation 20%; Process fit, Five-year cost, Ownership and Maintainability 15% each; Team capacity and Lifespan 10% each). Verdict bands: 1.0 to 2.0 strong buy; above 2.0 to 2.8 lean buy; above 2.8 to 3.4 mixed, lean toward buy and extend; above 3.4 to 4.2 lean build; above 4.2 to 5.0 strong build. Cost inputs are the preparer's estimates. Unofficial tool by Yash Gandhi, not affiliated with or endorsed by Reflex. <span id="pLink"></span></p>
+      </article>
+      <div class="sumactions">
+        <button class="btn primary" type="button" data-act="print">Print or save as PDF</button>
+        <button class="btn ghost" type="button" data-act="copy">Copy share link</button>
+        <a class="btn ghost" href="https://reflex.dev/demo/">Talk to Reflex about a build</a>
       </div>
-    </div>
-  </section>
-
-  <section id="fixes" aria-labelledby="fh">
-    <div class="wrap">
-      <details class="fixes" open>
-        <summary id="fh">What this concept adds</summary>
-        <ul class="fixlist">
-          <li><div><b>Today</b><span class="was">The build vs. buy framework is a long, careful article with a scorecard table, but nothing a reader can fill in.</span></div><div><b>In this concept</b><span>Seven one-tap criteria with live weighted scoring and the article's five verdict bands.</span></div></li>
-          <li><div><b>Today</b><span class="was">The five-year cost argument lives in one static worked example.</span></div><div><b>In this concept</b><span>An editable model with a cumulative cost chart and the crossover year, seeded with that example.</span></div></li>
-          <li><div><b>Today</b><span class="was">The article ends with a generic "Book a demo", with nothing that reflects what the reader just worked out.</span></div><div><b>In this concept</b><span>Every result ends in a personal summary (score, five-year saving, gate status) right next to the demo button, so a buyer leaves with a reason to talk to Reflex.</span></div></li>
-          <li><div><b>Built to be easy to adopt</b><span>Plain HTML, CSS and JS with no dependencies, so it can be embedded in the blog post or rebuilt as a Reflex app in Python.</span></div><div><b>Accessible</b><span>Keyboard friendly radio groups, live verdict announcements, reduced motion support and a chart with a text description.</span></div></li>
-        </ul>
-      </details>
     </div>
   </section>
 </main>
 
 <footer>
   <div class="wrap">
-    <p>Unofficial concept by Yash Gandhi, a software engineer. Not affiliated with or endorsed by Reflex. The criteria, weights, verdict bands, maintainability questions and worked example are from Reflex's article "Build vs. Buy for Internal Software: A 2026 Decision Framework". Preset scores and default cost inputs are illustrative.</p>
+    <h2>Sources (read 11 Dec 2026)</h2>
+    <ol>
+      <li>Reflex blog, "Build vs. Buy for Internal Software: A 2026 Decision Framework" by Tom Gotsman, 9 Sep 2026: criteria, weights, score anchors, verdict bands, the payroll (1.6) and trading OMS (4.5) totals, the MRP cost example and the maintainability gate. https://reflex.dev/blog/build-vs-buy-internal-software/</li>
+      <li>Reflex demo page linked from reflex.dev. https://reflex.dev/demo/</li>
+    </ol>
+    <p>Illustrative, not from the article: per-criterion preset scores, the default seat price and seat path, the tier and renewal timing, the suggested mapping from cost ratio to the "Five-year cost" score, and the one-line band guidance. Unofficial tool by Yash Gandhi. Not affiliated with or endorsed by Reflex.</p>
   </div>
 </footer>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script id="logic">
+/* Pure logic: no DOM access, testable in node. */
+(function(g){
+  var CRITERIA=[
+    {id:'diff',name:'Differentiation',w:20,lo:'Pure commodity, no edge',hi:'Core to how you compete'},
+    {id:'fit',name:'Process fit',w:15,lo:'Standard workflow; any vendor fits',hi:'Nonstandard; no vendor fits well'},
+    {id:'cost',name:'Five-year cost',w:15,lo:'Buying wins at your scale',hi:'Building wins at your scale'},
+    {id:'own',name:'Ownership requirement',w:15,lo:'No residency, compliance or air-gap need',hi:'Hard requirement to own data or deployment'},
+    {id:'mnt',name:'Maintainability of likely build',w:15,lo:'Output would be a black box',hi:'Code your team can read and run'},
+    {id:'team',name:'Team capacity to own the tail',w:10,lo:'No spare engineering capacity',hi:'Dedicated owner; roadmap capacity exists'},
+    {id:'life',name:'Expected lifespan',w:10,lo:'Short-lived, one-off need',hi:'Multi-year, core to operations'}
+  ];
+  var PRESETS={
+    payroll:[1,1,1,2,2,2,3],
+    oms:[5,5,4,5,4,4,4],
+    mid:[3,3,3,3,3,3,3]
+  };
+  var BANDS=[
+    {max:2.0,name:'Strong buy',cls:'v-buy',guide:'Commodity territory. Buy it and keep engineers on what differentiates you.'},
+    {max:2.8,name:'Lean buy',cls:'v-buy',guide:'Buying is likely the better call. Check the five-year cost before you sign.'},
+    {max:3.4,name:'Mixed, lean toward buy and extend',cls:'v-mid',guide:'A close call. Buy a platform and extend it, but watch for bending your process to the tool.'},
+    {max:4.2,name:'Lean build',cls:'v-build',guide:'Building looks right, provided the result is code your team can maintain.'},
+    {max:5.0,name:'Strong build',cls:'v-build',guide:'This is how you compete. Own the software, and the data and deployment with it.'}
+  ];
+  var TCO_DEFAULT={bu:80000,br:17000,yi:45000,yp:400,seats:[40,60,70,85,100],tp:25,ty:2,rp:20,ry:3,yx:0};
+
+  // Weighted score in hundredths, computed with integer maths to avoid float drift.
+  function score(scores){
+    var t=0;
+    for(var i=0;i<CRITERIA.length;i++){t+=scores[i]*CRITERIA[i].w;}
+    return t/100;
+  }
+  function bandIndex(x){
+    for(var i=0;i<BANDS.length;i++){ if(x<=BANDS[i].max+1e-9) return i; }
+    return BANDS.length-1;
+  }
+  // p: {bu,br,yi,yp,seats[5],tp,ty,rp,ry,yx}; ty/ry are 0 (none) or 1..5
+  function tco(p){
+    var B=[p.bu],Y=[p.yi],rows=[];
+    for(var y=1;y<=5;y++){
+      var mult=1;
+      if(p.ty>0&&y>=p.ty) mult*=1+p.tp/100;
+      if(p.ry>0&&y>=p.ry) mult*=1+p.rp/100;
+      var price=Math.round(p.yp*mult*100)/100;
+      var seatCost=Math.round(p.seats[y-1]*price*100)/100;
+      var spend=Math.round((seatCost+p.yx)*100)/100;
+      B.push(B[y-1]+p.br);
+      Y.push(Math.round((Y[y-1]+spend)*100)/100);
+      rows.push({year:y,seats:p.seats[y-1],price:price,buySpend:spend,buildSpend:p.br,buyCum:Y[y],buildCum:B[y]});
+    }
+    return {B:B,Y:Y,rows:rows,build:B[5],buy:Y[5],diff:Y[5]-B[5],cross:crossover(B,Y)};
+  }
+  // Where the cumulative curves cross, linearly interpolated between year marks.
+  function crossover(B,Y){
+    var d=[];for(var i=0;i<=5;i++)d.push(B[i]-Y[i]);
+    if(d[0]===0&&d[5]===0) return {kind:'equal'};
+    for(var j=1;j<=5;j++){
+      if((d[j-1]>0&&d[j]<=0)||(d[j-1]<0&&d[j]>=0)){
+        var at=(j-1)+d[j-1]/(d[j-1]-d[j]);
+        return {kind:d[j-1]>0?'buildCatches':'buyCatches',at:Math.round(at*100)/100};
+      }
+    }
+    return {kind:d[5]<=0?'buildAlways':'buyAlways'};
+  }
+  // Suggested 1-5 score for the "Five-year cost" criterion from the buy/build ratio. Our mapping, not the article's.
+  function costScore(build,buy){
+    if(build<=0&&buy<=0) return 3;
+    if(build<=0) return 5;
+    var r=buy/build;
+    if(r>=1.3) return 5;
+    if(r>=1.1) return 4;
+    if(r>1/1.1) return 3;
+    if(r>1/1.3) return 2;
+    return 1;
+  }
+  function money(v){
+    var n=Math.round(v),s=Math.abs(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');
+    return (n<0?'-$':'$')+s;
+  }
+  // Validation for TCO inputs. Returns list of {id,msg}.
+  function validate(p){
+    var e=[];
+    function nn(id,label,max){var v=p[id];if(typeof v!=='number'||!isFinite(v))e.push({id:id,msg:label+' must be a number.'});else if(v<0)e.push({id:id,msg:label+' cannot be negative.'});else if(max!==undefined&&v>max)e.push({id:id,msg:label+' must be at most '+max.toLocaleString('en-US')+'.'});}
+    nn('bu','Upfront build',1e9);nn('br','Upkeep per year',1e9);nn('yi','Implementation',1e9);nn('yp','Seat price',1e7);nn('yx','Other fees',1e9);
+    nn('tp','Tier upgrade %',500);nn('rp','Renewal uplift %',500);
+    for(var i=0;i<5;i++){var s=p.seats[i];if(typeof s!=='number'||!isFinite(s)||s<0||Math.floor(s)!==s||s>1e6)e.push({id:'s'+(i+1),msg:'Seats in year '+(i+1)+' must be a whole number from 0 to 1,000,000.'});}
+    [['ty','Tier upgrade year'],['ry','Renewal year']].forEach(function(k){var v=p[k[0]];if([0,1,2,3,4,5].indexOf(v)<0)e.push({id:k[0],msg:k[1]+' must be none or year 1 to 5.'});});
+    return e;
+  }
+  // Share link: state <-> URL fragment.
+  function encode(st){
+    var t=st.tco,q=[
+      'v=2',
+      's='+st.scores.join(''),
+      'b='+[t.bu,t.br].join(','),
+      'y='+[t.yi,t.yp,t.yx].join(','),
+      'n='+t.seats.join(','),
+      't='+[t.ty,t.tp].join(','),
+      'r='+[t.ry,t.rp].join(','),
+      'g='+st.gate.map(function(x){return x?1:0;}).join('')
+    ];
+    if(st.project) q.push('p='+encodeURIComponent(st.project));
+    if(st.org) q.push('o='+encodeURIComponent(st.org));
+    return '#'+q.join('&');
+  }
+  function decode(hash,defaults){
+    var st=JSON.parse(JSON.stringify(defaults)),bad=[];
+    var h=(hash||'').replace(/^#/,'');
+    if(!h) return {state:st,bad:bad,empty:true};
+    var kv={};
+    h.split('&').forEach(function(part){var i=part.indexOf('=');if(i>0)kv[part.slice(0,i)]=part.slice(i+1);});
+    if(!kv.v&&!kv.s) return {state:st,bad:bad,empty:true};
+    function nums(str,n){
+      if(typeof str!=='string')return null;
+      var a=str.split(',');if(a.length!==n)return null;
+      var out=[];for(var i=0;i<n;i++){if(!/^\d+(\.\d+)?$/.test(a[i]))return null;out.push(parseFloat(a[i]));}
+      return out;
+    }
+    if(kv.s!==undefined){ if(/^[1-5]{7}$/.test(kv.s)) st.scores=kv.s.split('').map(Number); else bad.push('scores'); }
+    var b=nums(kv.b,2); if(kv.b!==undefined){ if(b){st.tco.bu=b[0];st.tco.br=b[1];} else bad.push('build costs'); }
+    var y=nums(kv.y,3); if(kv.y!==undefined){ if(y){st.tco.yi=y[0];st.tco.yp=y[1];st.tco.yx=y[2];} else bad.push('buy costs'); }
+    var n=nums(kv.n,5); if(kv.n!==undefined){ if(n&&n.every(function(x){return Math.floor(x)===x;})) st.tco.seats=n; else bad.push('seats'); }
+    var t=nums(kv.t,2); if(kv.t!==undefined){ if(t&&t[0]<=5&&Math.floor(t[0])===t[0]){st.tco.ty=t[0];st.tco.tp=t[1];} else bad.push('tier upgrade'); }
+    var r=nums(kv.r,2); if(kv.r!==undefined){ if(r&&r[0]<=5&&Math.floor(r[0])===r[0]){st.tco.ry=r[0];st.tco.rp=r[1];} else bad.push('renewal uplift'); }
+    if(kv.g!==undefined){ if(/^[01]{4}$/.test(kv.g)) st.gate=kv.g.split('').map(function(c){return c==='1';}); else bad.push('gate'); }
+    function txt(v){try{return decodeURIComponent(v).slice(0,80);}catch(e){return null;}}
+    if(kv.p!==undefined){var p=txt(kv.p); if(p===null)bad.push('project name'); else st.project=p;}
+    if(kv.o!==undefined){var o=txt(kv.o); if(o===null)bad.push('prepared for'); else st.org=o;}
+    if(validate(st.tco).length){ st.tco=JSON.parse(JSON.stringify(defaults.tco)); bad.push('cost inputs out of range'); }
+    return {state:st,bad:bad,empty:false};
+  }
+  g.BVB={CRITERIA:CRITERIA,PRESETS:PRESETS,BANDS:BANDS,TCO_DEFAULT:TCO_DEFAULT,score:score,bandIndex:bandIndex,tco:tco,crossover:crossover,costScore:costScore,money:money,validate:validate,encode:encode,decode:decode};
+})(typeof window!=='undefined'?window:globalThis);
+</script>
+
 <script>
 (function(){
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var C = [
-    {id:'diff', name:'Differentiation', w:.20, lo:'Pure commodity', hi:'Core to how you compete'},
-    {id:'fit',  name:'Process fit', w:.15, lo:'Standard workflow', hi:'Nonstandard, no vendor fits'},
-    {id:'cost', name:'Five-year cost', w:.15, lo:'Buying wins at your scale', hi:'Building wins at your scale'},
-    {id:'own',  name:'Ownership requirement', w:.15, lo:'No residency or compliance need', hi:'Hard requirement to own data or deployment'},
-    {id:'mnt',  name:'Maintainability of the likely build', w:.15, lo:'Black-box output', hi:'Code your team can read and run'},
-    {id:'team', name:'Team capacity to own the tail', w:.10, lo:'No spare engineering capacity', hi:'Dedicated owner and roadmap room'},
-    {id:'life', name:'Expected lifespan', w:.10, lo:'Short-lived, one-off', hi:'Multi-year, core to operations'}
-  ];
-  var P = {
-    payroll:{diff:1,fit:1,cost:1,own:2,mnt:2,team:2,life:3},
-    oms:{diff:5,fit:5,cost:4,own:5,mnt:4,team:4,life:4},
-    reset:{diff:3,fit:3,cost:3,own:3,mnt:3,team:3,life:3}
-  };
-  var S = Object.assign({}, P.reset);
-  var host = document.getElementById('crits');
-  C.forEach(function(c){
-    var d=document.createElement('div'); d.className='crit';
-    var btns=''; for(var i=1;i<=5;i++){btns+='<button type="button" role="radio" data-c="'+c.id+'" data-v="'+i+'" aria-label="'+c.name+' score '+i+'">'+i+'</button>';}
-    d.innerHTML='<div class="top"><h3 id="h-'+c.id+'">'+c.name+'</h3><span class="w">weight '+Math.round(c.w*100)+'%</span></div>'+
-      '<div class="ends"><span>1: '+c.lo+'</span><span style="text-align:right">5: '+c.hi+'</span></div>'+
+  var L=window.BVB, C=L.CRITERIA, $=function(id){return document.getElementById(id);};
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var DEF={scores:L.PRESETS.mid.slice(),tco:JSON.parse(JSON.stringify(L.TCO_DEFAULT)),gate:[false,false,false,false],project:'',org:''};
+  var st=JSON.parse(JSON.stringify(DEF)), last=null;
+
+  // Build criteria UI
+  var host=$('crits');
+  C.forEach(function(c,i){
+    var d=document.createElement('div'); d.className='card crit';
+    var btns='';for(var v=1;v<=5;v++){btns+='<button type="button" role="radio" data-i="'+i+'" data-v="'+v+'" aria-label="'+v+' of 5">'+v+'</button>';}
+    d.innerHTML='<div class="hd"><h3 id="h-'+c.id+'">'+c.name+'</h3><span class="w">weight '+c.w+'%</span></div>'+
+      '<div class="ends"><span>1: '+c.lo+'</span><span>5: '+c.hi+'</span></div>'+
       '<div class="seg" role="radiogroup" aria-labelledby="h-'+c.id+'">'+btns+'</div><div class="contrib" id="k-'+c.id+'"></div>';
     host.appendChild(d);
   });
-  host.addEventListener('click',function(e){var b=e.target.closest('button[data-c]'); if(!b)return; S[b.dataset.c]=+b.dataset.v; render();});
+  host.addEventListener('click',function(e){var b=e.target.closest('button[data-i]');if(!b)return;st.scores[+b.dataset.i]=+b.dataset.v;update();});
   host.addEventListener('keydown',function(e){
-    var b=e.target.closest('button[data-c]'); if(!b)return;
-    var k=e.key, v=S[b.dataset.c];
-    if(k==='ArrowRight'||k==='ArrowUp'){v=Math.min(5,v+1);}else if(k==='ArrowLeft'||k==='ArrowDown'){v=Math.max(1,v-1);}else return;
-    e.preventDefault(); S[b.dataset.c]=v; render();
-    var nb=host.querySelector('button[data-c="'+b.dataset.c+'"][data-v="'+v+'"]'); if(nb)nb.focus();
+    var b=e.target.closest('button[data-i]');if(!b)return;
+    var i=+b.dataset.i,v=st.scores[i],k=e.key;
+    if(k==='ArrowRight'||k==='ArrowUp')v=Math.min(5,v+1);else if(k==='ArrowLeft'||k==='ArrowDown')v=Math.max(1,v-1);
+    else if(k==='Home')v=1;else if(k==='End')v=5;else return;
+    e.preventDefault();st.scores[i]=v;update();
+    var nb=host.querySelector('button[data-i="'+i+'"][data-v="'+v+'"]');if(nb)nb.focus();
   });
-  document.querySelectorAll('[data-preset]').forEach(function(b){b.addEventListener('click',function(){S=Object.assign({},P[b.dataset.preset]);render();});});
+  document.querySelectorAll('[data-preset]').forEach(function(b){b.addEventListener('click',function(){st.scores=L.PRESETS[b.dataset.preset].slice();update();});});
 
-  function band(x){
-    if(x<=2.0) return {i:0,name:'Strong buy',bg:'var(--buy-2)',fg:'var(--buy)',txt:'This is commodity territory. Buy it and keep your engineers on what differentiates you.'};
-    if(x<=2.8) return {i:1,name:'Lean buy',bg:'var(--buy-2)',fg:'var(--buy)',txt:'Buying is likely the better call. Check the five-year cost before you sign.'};
-    if(x<=3.4) return {i:2,name:'Mixed, lean buy and extend',bg:'var(--mid-2)',fg:'var(--mid)',txt:'Close call. A bought platform you extend may fit, but watch for bending your process to the tool.'};
-    if(x<=4.2) return {i:3,name:'Lean build',bg:'var(--accent-2)',fg:'var(--build)',txt:'Building looks right, as long as the result is code your team can maintain.'};
-    return {i:4,name:'Strong build',bg:'var(--accent-2)',fg:'var(--build)',txt:'This is how you compete. Own the software, and the data and deployment with it.'};
+  // TCO inputs
+  var sh='';for(var s=1;s<=5;s++){sh+='<div><label for="s'+s+'">Year '+s+'</label><input id="s'+s+'" inputmode="numeric" type="number" min="0" step="5"></div>';}
+  $('seats').innerHTML=sh;
+  ['ty','ry'].forEach(function(id){var o='<option value="0">Never</option>';for(var y=1;y<=5;y++)o+='<option value="'+y+'">Year '+y+'</option>';$(id).innerHTML=o;});
+  var numIds=['bu','br','yi','yp','tp','rp','yx','s1','s2','s3','s4','s5'];
+  function fillTco(){
+    var t=st.tco;
+    ['bu','br','yi','yp','tp','rp','yx'].forEach(function(id){$(id).value=t[id];});
+    for(var i=0;i<5;i++)$('s'+(i+1)).value=t.seats[i];
+    $('ty').value=t.ty;$('ry').value=t.ry;
   }
-  var total=3;
-  function render(){
-    total=0;
-    C.forEach(function(c){
-      total+=S[c.id]*c.w;
-      host.querySelectorAll('button[data-c="'+c.id+'"]').forEach(function(b){var on=+b.dataset.v===S[c.id];b.setAttribute('aria-checked',on?'true':'false');b.tabIndex=on?0:-1;});
-      document.getElementById('k-'+c.id).textContent=S[c.id]+' × '+c.w.toFixed(2)+' = '+(S[c.id]*c.w).toFixed(2);
-    });
-    total=Math.round(total*100)/100;
-    var b=band(total);
-    ['h','s'].forEach(function(p){
-      document.getElementById(p+'num').textContent=total.toFixed(2);
-      var v=document.getElementById(p+'verdict'); v.textContent=b.name; v.style.background=b.bg; v.style.color=b.fg;
-      document.querySelectorAll('#'+p+'bands div').forEach(function(d,i){d.className=i===b.i?'on':'';});
-    });
-    document.getElementById('hpin').style.left=((total-1)/4*100)+'%';
-    document.getElementById('sexplain').textContent=b.txt;
-    summary();
+  function readTco(){
+    function v(id){var raw=$(id).value.trim();return raw===''?NaN:Number(raw);}
+    return {bu:v('bu'),br:v('br'),yi:v('yi'),yp:v('yp'),tp:v('tp'),rp:v('rp'),yx:v('yx'),
+      seats:[v('s1'),v('s2'),v('s3'),v('s4'),v('s5')],ty:+$('ty').value,ry:+$('ry').value};
   }
+  numIds.concat(['ty','ry']).forEach(function(id){$(id).addEventListener('input',function(){var p=readTco();var errs=L.validate(p);showTcoErrors(errs);if(!errs.length){st.tco=p;}update(errs.length>0);});});
+  function showTcoErrors(errs){
+    numIds.concat(['ty','ry']).forEach(function(id){$(id).removeAttribute('aria-invalid');});
+    errs.forEach(function(e){var el=$(e.id);if(el)el.setAttribute('aria-invalid','true');});
+    var box=$('tcoerr');
+    if(errs.length){box.textContent=errs.map(function(e){return e.msg;}).join(' ')+' Results show the last valid inputs.';box.classList.add('show');}
+    else{box.textContent='';box.classList.remove('show');}
+  }
+  $('tcoreset').addEventListener('click',function(){st.tco=JSON.parse(JSON.stringify(L.TCO_DEFAULT));fillTco();showTcoErrors([]);update();});
+  $('usecost').addEventListener('click',function(){if(!last)return;st.scores[2]=L.costScore(last.build,last.buy);update();toast('Five-year cost scored '+st.scores[2]+' of 5.');});
 
-  // TCO
-  var ids=['bu','br','yu','s0','s5','ps','up'];
-  function num(id){var v=parseFloat(document.getElementById(id).value);return isFinite(v)&&v>=0?v:0;}
-  function money(v){return '$'+Math.round(v).toLocaleString('en-US');}
-  var tco={};
-  function calc(){
-    var bu=num('bu'),br=num('br'),yu=num('yu'),s0=num('s0'),s5=num('s5'),ps=num('ps'),up=num('up')/100;
-    var B=[bu],Y=[yu];
-    for(var y=1;y<=5;y++){
-      var seats=s0+(s5-s0)*(y-1)/4;
-      B.push(B[y-1]+br);
-      Y.push(Y[y-1]+seats*ps*Math.pow(1+up,y-1));
-    }
-    tco={B:B,Y:Y};
-    document.getElementById('tb').textContent=money(B[5]);
-    document.getElementById('ty').textContent=money(Y[5]);
-    var diff=Y[5]-B[5];
-    document.getElementById('tdl').textContent= diff>=0?'Building saves':'Buying saves';
-    document.getElementById('td').textContent=money(Math.abs(diff));
-    document.getElementById('td').style.color= diff>=0?'var(--build)':'var(--buy)';
-    var cross=null; for(var i=1;i<=5;i++){ if(B[i-1]>Y[i-1] && B[i]<=Y[i]){cross=i;break;} }
-    var ct=document.getElementById('cross');
-    if(B[0]<=Y[0] && B[5]<=Y[5]) ct.textContent='Building is cheaper from day one on these inputs.';
-    else if(cross) ct.textContent='Building catches up with buying during year '+cross+' and stays cheaper after that.';
-    else if(B[5]>Y[5]) ct.textContent='On these inputs buying stays cheaper for all five years. More users or a longer lifespan would change that.';
-    else ct.textContent='';
-    draw(B,Y); summary();
+  // Gate
+  var gates=[].slice.call(document.querySelectorAll('.g'));
+  gates.forEach(function(g,i){g.addEventListener('change',function(){st.gate[i]=g.checked;update();});});
+
+  // Meta
+  ['proj','org'].forEach(function(id){$(id).addEventListener('input',function(){st[id==='proj'?'project':'org']=$(id).value.slice(0,80);update();});});
+
+  function setText(id,t){$(id).textContent=t;}
+  function crossText(c){
+    if(c.kind==='buildCatches') return 'Building becomes cheaper at about year '+c.at.toFixed(1)+' and stays cheaper after that.';
+    if(c.kind==='buyCatches') return 'Buying becomes cheaper at about year '+c.at.toFixed(1)+'.';
+    if(c.kind==='buildAlways') return 'Building is cheaper or equal at every point over five years.';
+    if(c.kind==='buyAlways') return 'Buying stays cheaper for all five years on these inputs.';
+    return 'Both options cost the same over five years.';
   }
-  function draw(B,Y){
-    var svg=document.getElementById('chart'), W=640,H=300,L=64,R=20,T=18,Bt=40;
+  function draw(r){
+    var svg=$('chart'),W=640,H=300,Lm=62,R=18,T=18,Bm=38,B=r.B,Y=r.Y;
     var max=Math.max.apply(null,B.concat(Y))*1.1||1;
-    function x(i){return L+(W-L-R)*i/5;} function yv(v){return T+(H-T-Bt)*(1-v/max);}
+    function x(i){return Lm+(W-Lm-R)*i/5;}function yv(v){return T+(H-T-Bm)*(1-v/max);}
     var g='';
-    for(var k=0;k<=4;k++){var v=max*k/4;g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yv(v)+'" y2="'+yv(v)+'" stroke="#eeecf6"/><text x="'+(L-8)+'" y="'+(yv(v)+4)+'" font-size="11" fill="#8a85a3" text-anchor="end">$'+Math.round(v/1000)+'k</text>';}
-    for(var i=0;i<=5;i++){g+='<text x="'+x(i)+'" y="'+(H-14)+'" font-size="11" fill="#8a85a3" text-anchor="middle">'+(i===0?'Start':'Year '+i)+'</text>';}
-    function path(a){return a.map(function(v,i){return (i?'L':'M')+x(i).toFixed(1)+' '+yv(v).toFixed(1);}).join(' ');}
-    function dots(a,c){return a.map(function(v,i){return '<circle cx="'+x(i)+'" cy="'+yv(v)+'" r="4" fill="'+c+'"/>';}).join('');}
-    var len=1200;
-    g+='<path d="'+path(Y)+'" fill="none" stroke="#0e8f6a" stroke-width="3" stroke-linejoin="round" stroke-dasharray="'+len+'" stroke-dashoffset="'+(reduce?0:len)+'"><animate attributeName="stroke-dashoffset" to="0" dur="'+(reduce?'0.01':'0.9')+'s" fill="freeze"/></path>'+dots(Y,'#0e8f6a');
-    g+='<path d="'+path(B)+'" fill="none" stroke="#6c4cf5" stroke-width="3" stroke-linejoin="round" stroke-dasharray="'+len+'" stroke-dashoffset="'+(reduce?0:len)+'"><animate attributeName="stroke-dashoffset" to="0" dur="'+(reduce?'0.01':'0.9')+'s" fill="freeze"/></path>'+dots(B,'#6c4cf5');
-    g+='<text x="'+(x(5)-6)+'" y="'+(yv(Y[5])-10)+'" font-size="12" font-weight="700" fill="#0e8f6a" text-anchor="end">Buy</text>';
-    g+='<text x="'+(x(5)-6)+'" y="'+(yv(B[5])+(B[5]>Y[5]?-10:20))+'" font-size="12" font-weight="700" fill="#6c4cf5" text-anchor="end">Build</text>';
-    var keep=svg.querySelectorAll('title,desc'); svg.innerHTML=''; keep.forEach(function(n){svg.appendChild(n);});
+    for(var k=0;k<=4;k++){var v=max*k/4;g+='<line x1="'+Lm+'" x2="'+(W-R)+'" y1="'+yv(v).toFixed(1)+'" y2="'+yv(v).toFixed(1)+'" stroke="#efedf4"/><text x="'+(Lm-8)+'" y="'+(yv(v)+4).toFixed(1)+'" font-size="11" fill="#8b8898" text-anchor="end">$'+Math.round(v/1000)+'k</text>';}
+    for(var i=0;i<=5;i++){g+='<text x="'+x(i)+'" y="'+(H-12)+'" font-size="11" fill="#8b8898" text-anchor="middle">'+(i===0?'Start':'Year '+i)+'</text>';}
+    function path(a){return a.map(function(v,i){return(i?'L':'M')+x(i).toFixed(1)+' '+yv(v).toFixed(1);}).join(' ');}
+    function dots(a,c){return a.map(function(v,i){return '<circle cx="'+x(i).toFixed(1)+'" cy="'+yv(v).toFixed(1)+'" r="3.5" fill="#fff" stroke="'+c+'" stroke-width="2"/>';}).join('');}
+    var anim=(reduce||drawn)?'':' class="ln"';drawn=true;
+    g+='<path'+anim+' d="'+path(Y)+'" fill="none" stroke="#0d8a7a" stroke-width="3" stroke-linejoin="round"/>'+dots(Y,'#0d8a7a');
+    g+='<path'+anim+' d="'+path(B)+'" fill="none" stroke="#6e56cf" stroke-width="3" stroke-linejoin="round"/>'+dots(B,'#6e56cf');
+    if(r.cross.at!==undefined){
+      var j=Math.ceil(r.cross.at)||1,f=r.cross.at-(j-1),cv=B[j-1]+(B[j]-B[j-1])*f;
+      g+='<line x1="'+x(r.cross.at).toFixed(1)+'" x2="'+x(r.cross.at).toFixed(1)+'" y1="'+T+'" y2="'+(H-Bm)+'" stroke="#1a1523" stroke-dasharray="3 4" opacity=".35"/><circle cx="'+x(r.cross.at).toFixed(1)+'" cy="'+yv(cv).toFixed(1)+'" r="6" fill="#1a1523"/><text x="'+(x(r.cross.at)+9).toFixed(1)+'" y="'+(T+12)+'" font-size="11.5" font-weight="600" fill="#1a1523">Crossover, year '+r.cross.at.toFixed(1)+'</text>';
+    }
+    var hiY=Y[5]>=B[5];
+    g+='<text x="'+(x(5)-8)+'" y="'+(yv(Y[5])+(hiY?-10:18)).toFixed(1)+'" font-size="12" font-weight="700" fill="#0d8a7a" text-anchor="end">Buy '+L.money(Y[5])+'</text>';
+    g+='<text x="'+(x(5)-8)+'" y="'+(yv(B[5])+(hiY?18:-10)).toFixed(1)+'" font-size="12" font-weight="700" fill="#6e56cf" text-anchor="end">Build '+L.money(B[5])+'</text>';
+    var keep=[].slice.call(svg.querySelectorAll('title,desc'));svg.innerHTML='';keep.forEach(function(n){svg.appendChild(n);});
     svg.insertAdjacentHTML('beforeend',g);
+    $('cdesc').textContent='Cumulative cost by year. Build: '+B.map(L.money).join(', ')+'. Buy: '+Y.map(L.money).join(', ')+'. '+crossText(r.cross);
   }
-  ids.forEach(function(id){document.getElementById(id).addEventListener('input',calc);});
-
-  // gate
-  var gates=document.querySelectorAll('.g');
-  function gate(){
-    var ok=0; gates.forEach(function(g){if(g.checked)ok++;});
-    var m=document.getElementById('gatemsg');
-    if(ok===4){m.textContent='All four pass. If you build, the savings are real, not deferred.';m.style.background='var(--buy-2)';m.style.color='var(--buy)';}
-    else{m.textContent=(4-ok)+' of 4 not met yet. Until they are, a build only defers cost.';m.style.background='var(--mid-2)';m.style.color='#7a4b00';}
-    summary();
-  }
-  gates.forEach(function(g){g.addEventListener('change',gate);});
-
-  function summary(){
-    if(!tco.B) return;
-    var b=band(total), d=tco.Y[5]-tco.B[5], ok=0; gates.forEach(function(g){if(g.checked)ok++;});
-    document.getElementById('r1').textContent='Scorecard: '+total.toFixed(2)+' out of 5, which is "'+b.name+'".';
-    document.getElementById('r2').textContent='Five-year cost: '+(d>=0?'building saves ':'buying saves ')+money(Math.abs(d))+' on your inputs.';
-    document.getElementById('r3').textContent='Maintainability gate: '+ok+' of 4 checks met.'+(b.i>=3&&ok<4?' Close the gaps before you build.':'');
+  function yearTable(r){
+    var h='<thead><tr><th>Year</th><th>Seats</th><th>Seat price</th><th>Buy that year</th><th>Buy total</th><th>Build total</th></tr></thead><tbody>';
+    h+='<tr><td>Start</td><td></td><td></td><td>'+L.money(r.Y[0])+'</td><td>'+L.money(r.Y[0])+'</td><td>'+L.money(r.B[0])+'</td></tr>';
+    r.rows.forEach(function(x){h+='<tr><td>Year '+x.year+'</td><td>'+x.seats+'</td><td>'+L.money(x.price)+'</td><td>'+L.money(x.buySpend)+'</td><td>'+L.money(x.buyCum)+'</td><td>'+L.money(x.buildCum)+'</td></tr>';});
+    return h+'</tbody>';
   }
 
-  render(); calc(); gate();
+  var hashTimer=null,drawn=false;
+  function update(tcoInvalid){
+    // scorecard
+    var total=L.score(st.scores),bi=L.bandIndex(total),band=L.BANDS[bi];
+    C.forEach(function(c,i){
+      host.querySelectorAll('button[data-i="'+i+'"]').forEach(function(b){var on=+b.dataset.v===st.scores[i];b.setAttribute('aria-checked',on?'true':'false');b.tabIndex=on?0:-1;});
+      setText('k-'+c.id,st.scores[i]+' × '+(c.w/100).toFixed(2)+' = '+(st.scores[i]*c.w/100).toFixed(2));
+    });
+    document.querySelectorAll('[data-preset]').forEach(function(b){b.setAttribute('aria-pressed',L.PRESETS[b.dataset.preset].join('')===st.scores.join('')?'true':'false');});
+    ['h','s'].forEach(function(p){setText(p+'num',total.toFixed(2));var v=$(p+'verdict');v.textContent=band.name;v.className='verdict '+band.cls;});
+    document.querySelectorAll('#sbands li').forEach(function(li,i){li.className=i===bi?'on':'';});
+    $('hpin').style.left=((total-1)/4*100)+'%';
+    setText('sguide',band.guide);
+
+    // tco (keep last valid result if current inputs are invalid)
+    var r=L.tco(st.tco); last=r;
+    setText('tb',L.money(r.build));setText('tyv',L.money(r.buy));
+    setText('tdl',r.diff>=0?'Building saves':'Buying saves');
+    setText('td',L.money(Math.abs(r.diff)));
+    $('td').style.color=r.diff>=0?'var(--accent-ink)':'var(--buy)';
+    setText('cross',crossText(r.cross));
+    var cs=L.costScore(r.build,r.buy);
+    setText('costhint','Suggested score: '+cs+' of 5 (buy ÷ build = '+(r.build>0?(r.buy/r.build).toFixed(2):'n/a')+'; our mapping).');
+    draw(r);
+    $('yrtbl').innerHTML='<caption class="sr">Year by year costs</caption>'+yearTable(r);
+
+    // gate
+    var ok=st.gate.filter(Boolean).length,m=$('gatemsg');
+    gates.forEach(function(g,i){g.checked=st.gate[i];});
+    if(ok===4){m.textContent='All four checks pass. If you build, the savings are real, not deferred.';m.style.background='var(--buy-2)';m.style.color='var(--buy)';}
+    else{m.textContent=(4-ok)+' of 4 checks not met yet. Until they are, a build defers cost rather than saving it.';m.style.background='var(--mid-2)';m.style.color='var(--mid)';}
+
+    // hero minis
+    setText('hgap',(r.diff>=0?'Build saves ':'Buy saves ')+L.money(Math.abs(r.diff)));
+    setText('hgate',ok+' of 4');
+
+    // one-pager
+    setText('pTitle',st.project?st.project+': build vs. buy':'Build vs. buy decision');
+    setText('pOrg',st.org?'Prepared for '+st.org:'');
+    setText('pDate',new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}));
+    setText('pScore',total.toFixed(2)+' / 5');setText('pVerdict',band.name);
+    setText('pGap',L.money(Math.abs(r.diff)));setText('pGapL',(r.diff>=0?'saved by building':'saved by buying')+' (build '+L.money(r.build)+', buy '+L.money(r.buy)+')');
+    setText('pGate',ok+' of 4');setText('pGateL',ok===4?'All checks pass':'Cost deferred until all pass');
+    var ct='<thead><tr><th>Criterion</th><th>Weight</th><th>Score</th><th>Weighted</th></tr></thead><tbody>';
+    C.forEach(function(c,i){ct+='<tr><td>'+c.name+'</td><td>'+c.w+'%</td><td>'+st.scores[i]+'</td><td>'+(st.scores[i]*c.w/100).toFixed(2)+'</td></tr>';});
+    ct+='<tr><td><b>Total</b></td><td>100%</td><td></td><td><b>'+total.toFixed(2)+'</b></td></tr></tbody>';
+    $('pCrit').innerHTML=ct;
+    var pc='<thead><tr><th>Year</th><th>Build</th><th>Buy</th></tr></thead><tbody><tr><td>Start</td><td>'+L.money(r.B[0])+'</td><td>'+L.money(r.Y[0])+'</td></tr>';
+    for(var y=1;y<=5;y++)pc+='<tr><td>Year '+y+'</td><td>'+L.money(r.B[y])+'</td><td>'+L.money(r.Y[y])+'</td></tr>';
+    $('pCost').innerHTML=pc+'</tbody>';
+    var t=st.tco;
+    setText('pCross',crossText(r.cross)+' Buy assumes '+t.seats.join(', ')+' seats at '+L.money(t.yp)+' a seat in year 1'+(t.ty?', +'+t.tp+'% tier upgrade from year '+t.ty:'')+(t.ry?', +'+t.rp+'% renewal uplift from year '+t.ry:'')+(t.yx?', '+L.money(t.yx)+' other fees a year':'')+'.');
+    var read=band.guide+' ';
+    if(bi>=3&&ok<4) read+='The gate is not fully met, so close those gaps before committing to a build. ';
+    if(bi>=3&&r.diff<0) read+='Note the cost model favours buying even though the scorecard leans build; check the cost inputs. ';
+    if(bi<=1&&r.diff>0) read+='Note the cost model favours building even though the scorecard leans buy; differentiation and fit may matter more here than cost. ';
+    setText('pRead',read.trim());
+
+    // share link (debounced, only with valid inputs)
+    if(!tcoInvalid){
+      clearTimeout(hashTimer);
+      hashTimer=setTimeout(function(){
+        var h=L.encode(st);
+        try{history.replaceState(null,'',location.pathname+location.search+h);}catch(e){}
+        setText('pLink','Inputs: '+location.href);
+        if($('linkbox').classList.contains('show'))$('linkout').value=location.href;
+      },150);
+    }
+  }
+
+  function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('show');},2200);}
+  function shareUrl(){return location.href.split('#')[0]+L.encode(st);}
+  function copyLink(){
+    var url=shareUrl();
+    $('linkout').value=url;$('linkbox').classList.add('show');
+    function fallback(){var i=$('linkout');i.focus();i.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}toast(ok?'Link copied':'Select the link and copy it');}
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(url).then(function(){toast('Link copied. It reproduces this exact result.');},fallback);}else fallback();
+  }
+  document.querySelectorAll('[data-act="copy"]').forEach(function(b){b.addEventListener('click',copyLink);});
+  document.querySelectorAll('[data-act="print"]').forEach(function(b){b.addEventListener('click',function(){update();window.print();});});
+
+  function load(){
+    var res=L.decode(location.hash,DEF);
+    st=res.state;
+    var he=$('hasherr');
+    if(res.bad.length){he.textContent='Some values in this link were invalid and were reset to defaults: '+res.bad.join(', ')+'.';he.classList.add('show');}
+    else{he.textContent='';he.classList.remove('show');}
+    $('proj').value=st.project||'';$('org').value=st.org||'';
+    fillTco();showTcoErrors([]);update();
+  }
+  window.addEventListener('hashchange',function(){if(location.hash!==L.encode(st))load();});
+  load();
 })();
 </script>
 </body>
